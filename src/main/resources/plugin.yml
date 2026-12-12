@@ -111,6 +111,13 @@ commands:
   fly:
     description: Переключает режим полёта
     usage: "/fly [игрок]"
+  playtime:
+    description: Показывает наигранное время
+    usage: "/playtime [ник]"
+    aliases: [pt]
+  stats:
+    description: Показывает статистику игрока
+    usage: "/stats [ник]"
 
 permissions:
   auriongo.command.misc.reload:
@@ -163,6 +170,15 @@ permissions:
     default: op
   auriongo.command.misc.fly:
     description: Разрешает использовать /fly
+    default: op
+  auriongo.command.misc.playtime:
+    description: Разрешает использовать /playtime
+    default: true
+  auriongo.command.misc.stats:
+    description: Разрешает использовать /stats
+    default: true
+  auriongo.command.misc.stats.others:
+    description: Разрешает смотреть наигранное время и статистику других игроков
     default: op
   auriongo.command.misc.playermode.notify:
     description: Получать уведомления о смене режимов god/fly

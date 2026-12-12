@@ -55,6 +55,12 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - `/fly [player]` — toggle flight for yourself or another player
 - Staff notifications on god/fly changes (`auriongo.command.misc.playermode.notify`)
 
+### Statistics
+- `/playtime [player]` — наигранное время; время не идёт, пока игрок в `/afk` или не двигался дольше 10 минут (`stats.yml`)
+- `/stats [player]` — панель в чате: наигранное время, серия заходов подряд (🔥), убийства игроков, смерти, убийства мобов
+- Серия заходов считается по дням: заход на следующий день +1, пропуск дня сбрасывает к 1
+- Данные лежат в таблице `aurion_player_stats` и копятся в памяти: сброс в БД раз в минуту, при выходе игрока и при выключении плагина
+
 ### Server monitor
 - Toggleable scoreboard with TPS, MSPT, RAM, CPU, online players, and average ping
 - Fully configurable title, lines, and sample/render intervals
@@ -106,6 +112,9 @@ Each command has exactly one permission node. **One command = one permission.**
 | `/auriongo reload` | `auriongo.command.misc.reload` | op |
 | `/servermonitor` | `auriongo.command.misc.servermonitor` | op |
 | `/world` | `auriongo.command.misc.world` | everyone |
+| `/playtime [player]` | `auriongo.command.misc.playtime` | everyone |
+| `/stats [player]` | `auriongo.command.misc.stats` | everyone |
+| `/playtime <player>`, `/stats <player>` | `auriongo.command.misc.stats.others` | op |
 | `/gamemode`, `/gm`, `/gmc`, `/gms`, `/gmsp`, `/gma` | `auriongo.command.misc.gamemode` | op |
 | gamemode change notifications | `auriongo.command.misc.gamemode.notify` | op |
 | `/god [player]` | `auriongo.command.misc.god` | op |
@@ -148,6 +157,7 @@ The plugin is built around configs. Every module can be toggled in `config.yml` 
 - `servermonitor.yml` — scoreboard title, lines, and update intervals
 - `integrations.yml` — PlaceholderAPI and Simple Voice Chat hooks
 - `world.yml` — switchable servers, display names, cooldown, combat block
+- `stats.yml` — playtime counting (AFK pause, idle threshold, save interval) and join streak
 - `warns.yml` — reserved for the upcoming warn escalation system
 
 Theme colors are defined in `config.yml`:
@@ -167,7 +177,7 @@ Swap them to solid colors or gradients, then reuse them in `messages.yml` with t
 
 - SQLite (default), MySQL, and MariaDB backends, selected in `config.yml`
 - JDBC drivers are loaded by Paper from `plugin.yml` (`libraries`)
-- Tables: `aurion_players`, `aurion_player_ip_history`, `aurion_punishments`
+- Tables: `aurion_players`, `aurion_player_ip_history`, `aurion_punishments`, `aurion_player_stats`
 
 ## Tech notes
 

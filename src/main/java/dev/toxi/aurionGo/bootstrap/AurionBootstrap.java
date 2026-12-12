@@ -13,6 +13,7 @@ import dev.toxi.aurionGo.feature.player.PlayerDataModule;
 import dev.toxi.aurionGo.feature.punishment.PunishmentModule;
 import dev.toxi.aurionGo.feature.servermonitor.ServerMonitorModule;
 import dev.toxi.aurionGo.feature.spectral.SpectralModule;
+import dev.toxi.aurionGo.feature.stats.StatsModule;
 import dev.toxi.aurionGo.feature.warn.WarnModule;
 import dev.toxi.aurionGo.feature.world.WorldModule;
 import dev.toxi.aurionGo.message.ConfigBackedMessageService;
@@ -23,6 +24,7 @@ import dev.toxi.aurionGo.shared.AurionContext;
 import dev.toxi.aurionGo.shared.ServiceRegistry;
 import dev.toxi.aurionGo.storage.DatabaseManager;
 import dev.toxi.aurionGo.storage.player.PlayerProfileRepository;
+import dev.toxi.aurionGo.storage.stats.PlayerStatsRepository;
 import org.bukkit.command.PluginCommand;
 
 public final class AurionBootstrap {
@@ -50,6 +52,7 @@ public final class AurionBootstrap {
         this.configManager.register(StandardConfigs.SERVER_MONITOR);
         this.configManager.register(StandardConfigs.WORLD);
         this.configManager.register(StandardConfigs.SPECTRAL);
+        this.configManager.register(StandardConfigs.STATS);
 
         this.serviceRegistry = new ServiceRegistry();
         this.serviceRegistry.register(ConfigManager.class, this.configManager);
@@ -78,6 +81,10 @@ public final class AurionBootstrap {
             PlayerProfileRepository.class,
             new PlayerProfileRepository(this.databaseManager)
         );
+        this.serviceRegistry.register(
+            PlayerStatsRepository.class,
+            new PlayerStatsRepository(this.databaseManager)
+        );
 
         AurionContext context = new AurionContext(
             this.plugin,
@@ -88,6 +95,8 @@ public final class AurionBootstrap {
         this.moduleManager.register(new PlayerDataModule(context));
         this.moduleManager.register(new ChatModule(context));
         this.moduleManager.register(new AfkModule(context));
+        // Статистика должна включаться после AFK: ей нужен AfkService для паузы времени.
+        this.moduleManager.register(new StatsModule(context));
         this.moduleManager.register(new GameModeModule(context));
         this.moduleManager.register(new PlayerModeModule(context));
         this.moduleManager.register(new PunishmentModule(context));

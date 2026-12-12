@@ -75,6 +75,7 @@ public final class DatabaseManager implements AutoCloseable {
             statement.execute(playerIpHistoryTableSql());
             statement.execute(punishmentsTableSql());
             statement.execute(ignoresTableSql());
+            statement.execute(statsTableSql());
         } catch (SQLException exception) {
             throw new IllegalStateException(
                 "Не удалось создать схему базы данных AurionGo.",
@@ -220,6 +221,20 @@ public final class DatabaseManager implements AutoCloseable {
             ignored_nickname VARCHAR(16) NOT NULL,
             created_at BIGINT NOT NULL,
             PRIMARY KEY (player_uuid, ignored_uuid)
+        )
+        """;
+    }
+
+    private String statsTableSql() {
+        return """
+        CREATE TABLE IF NOT EXISTS aurion_player_stats (
+            uuid VARCHAR(36) PRIMARY KEY,
+            playtime_seconds BIGINT NOT NULL DEFAULT 0,
+            streak_days INTEGER NOT NULL DEFAULT 0,
+            last_streak_day BIGINT NOT NULL DEFAULT 0,
+            kills INTEGER NOT NULL DEFAULT 0,
+            deaths INTEGER NOT NULL DEFAULT 0,
+            mob_kills INTEGER NOT NULL DEFAULT 0
         )
         """;
     }

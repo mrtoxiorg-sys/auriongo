@@ -94,6 +94,16 @@ player-data:
   punishment-stats-header: <fcolor:1>✦ Наказания:</fcolor:1>
   punishment-stat: "<fcolor:1>⤷</fcolor:1> <fcolor:2>{type}</fcolor:2> <fcolor:1>активные: {active}, всего: {total}</fcolor:1>"
   punishment-stat-past: "<fcolor:1>⤷</fcolor:1> <fcolor:2>{type}</fcolor:2> <fcolor:1>всего: {total}</fcolor:1>"
+stats:
+  usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command} [ник]</fcolor:2>
+  not-found: <fcolor:1>Игрок <fcolor:2>{player}</fcolor:2> не найден в базе данных.</fcolor:1>
+  header: <fcolor:2>✦</fcolor:2> <fcolor:1>Статистика</fcolor:1> <fcolor:2>{player}</fcolor:2>
+  playtime-line: <fcolor:1>⤷ Наиграно:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-playtime: <fcolor:1>⤷ Наиграно:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-streak: <fcolor:1>⤷ Серия заходов:</fcolor:1> <fcolor:2>{value} 🔥</fcolor:2>
+  line-kills: <fcolor:1>⤷ Убито игроков:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-deaths: <fcolor:1>⤷ Смертей:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-mob-kills: <fcolor:1>⤷ Убито мобов:</fcolor:1> <fcolor:2>{value}</fcolor:2>
 server-monitor:
   messages:
     enabled: <fcolor:1>Мониторинг сервера включен.</fcolor:1>

@@ -1,4 +1,4 @@
-config-version: 5
+config-version: 6
 
 modules:
   afk:
@@ -20,6 +20,8 @@ modules:
   world:
     enabled: true
   spectral:
+    enabled: true
+  stats:
     enabled: true
 
 theme:

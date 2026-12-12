@@ -23,4 +23,13 @@ public final class ServiceRegistry {
 
         return type.cast(service);
     }
+
+    /**
+     * Возвращает сервис или {@code null}, если он не зарегистрирован.
+     * Нужен модулям, которые работают и без соседнего модуля (например, статистика без AFK).
+     */
+    public <T> T find(Class<T> type) {
+        Object service = this.services.get(type);
+        return service == null ? null : type.cast(service);
+    }
 }
