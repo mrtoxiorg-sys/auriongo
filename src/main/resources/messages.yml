@@ -79,31 +79,31 @@ player-data:
   lookup-error: "<fcolor:1>Не удалось получить данные игрока: <fcolor:2>{error}</fcolor:2></fcolor:1>"
   header: <fcolor:2>✦</fcolor:2> <fcolor:1>Профиль игрока</fcolor:1> <fcolor:2>{player}</fcolor:2>
   ip-header: "<fcolor:2>✦</fcolor:2> <fcolor:1>Найдено</fcolor:1> <fcolor:2>{count}</fcolor:2> <fcolor:1>игрок(ов) с IP</fcolor:1> <fcolor:2>{ip}</fcolor:2>"
-  ip-entry: "<fcolor:1>⤷</fcolor:1> <fcolor:2>{player}</fcolor:2> <fcolor:1>(UUID: {uuid}, последний заход: {lastJoin})</fcolor:1>"
-  ip-entry-name: "<fcolor:1>⤷</fcolor:1> <fcolor:2>{player}</fcolor:2>"
+  ip-entry: "<fcolor:1>•</fcolor:1> <fcolor:2>{player}</fcolor:2> <fcolor:1>(UUID: {uuid}, последний заход: {lastJoin})</fcolor:1>"
+  ip-entry-name: "<fcolor:1>•</fcolor:1> <fcolor:2>{player}</fcolor:2>"
   ip-entry-uuid: "<fcolor:1>(UUID: {uuid})</fcolor:1>"
   ip-entry-lastjoin: "<fcolor:1>последний заход: {lastJoin}</fcolor:1>"
   ip-not-found: <fcolor:1>Игроки с IP <fcolor:2>{ip}</fcolor:2> не найдены в базе данных.</fcolor:1>
   ip-lookup-error: "<fcolor:1>Не удалось выполнить поиск по IP: <fcolor:2>{error}</fcolor:2></fcolor:1>"
   copy-hover: "Нажмите, чтобы скопировать"
-  nickname: <fcolor:1>⤷ Ник:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  uuid: <fcolor:1>⤷ UUID:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  first-join-line: <fcolor:1>⤷ Первый заход:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  last-join-line: <fcolor:1>⤷ Последний заход:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  ip-line: <fcolor:1>⤷ IP:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  nickname: <fcolor:1>• Ник:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  uuid: <fcolor:1>• UUID:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  first-join-line: <fcolor:1>• Первый заход:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  last-join-line: <fcolor:1>• Последний заход:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  ip-line: <fcolor:1>• IP:</fcolor:1> <fcolor:2>{value}</fcolor:2>
   punishment-stats-header: <fcolor:1>✦ Наказания:</fcolor:1>
-  punishment-stat: "<fcolor:1>⤷</fcolor:1> <fcolor:2>{type}</fcolor:2> <fcolor:1>активные: {active}, всего: {total}</fcolor:1>"
-  punishment-stat-past: "<fcolor:1>⤷</fcolor:1> <fcolor:2>{type}</fcolor:2> <fcolor:1>всего: {total}</fcolor:1>"
+  punishment-stat: "<fcolor:1>•</fcolor:1> <fcolor:2>{type}</fcolor:2> <fcolor:1>активные: {active}, всего: {total}</fcolor:1>"
+  punishment-stat-past: "<fcolor:1>•</fcolor:1> <fcolor:2>{type}</fcolor:2> <fcolor:1>всего: {total}</fcolor:1>"
 stats:
   usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command} [ник]</fcolor:2>
   not-found: <fcolor:1>Игрок <fcolor:2>{player}</fcolor:2> не найден в базе данных.</fcolor:1>
   header: <fcolor:2>✦</fcolor:2> <fcolor:1>Статистика</fcolor:1> <fcolor:2>{player}</fcolor:2>
-  playtime-line: <fcolor:1>⤷ Наиграно:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  line-playtime: <fcolor:1>⤷ Наиграно:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  line-streak: <fcolor:1>⤷ Серия заходов:</fcolor:1> <fcolor:2>{value} 🔥</fcolor:2>
-  line-kills: <fcolor:1>⤷ Убито игроков:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  line-deaths: <fcolor:1>⤷ Смертей:</fcolor:1> <fcolor:2>{value}</fcolor:2>
-  line-mob-kills: <fcolor:1>⤷ Убито мобов:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  playtime-line: <fcolor:1>• Наиграно:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-playtime: <fcolor:1>• Наиграно:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-streak: <fcolor:1>• Серия заходов:</fcolor:1> <fcolor:2>{value} 🔥</fcolor:2>
+  line-kills: <fcolor:1>• Убито игроков:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-deaths: <fcolor:1>• Смертей:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+  line-mob-kills: <fcolor:1>• Убито мобов:</fcolor:1> <fcolor:2>{value}</fcolor:2>
 server-monitor:
   messages:
     enabled: <fcolor:1>Мониторинг сервера включен.</fcolor:1>
@@ -320,4 +320,4 @@ punishments:
       <fcolor:3>•</fcolor:3> <fcolor>Айди:</fcolor> <fcolor:4>{id}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Модератор:</fcolor> <fcolor:4>{moderator}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Причина:</fcolor> <fcolor:4>{reason}</fcolor:4>
-config-version: 4
+config-version: 5

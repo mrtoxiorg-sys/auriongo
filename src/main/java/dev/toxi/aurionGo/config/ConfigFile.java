@@ -82,10 +82,11 @@ public final class ConfigFile {
 
         boolean needsSave = missingKeys;
 
-        // Миграция версии = только обновление номера и добавление новых ключей.
+        // Миграция версии = обновление номера, применение текстовых правок и добавление новых ключей.
         // Файл целиком дефолтом НЕ перезаписывается, чтобы не терять ручные правки.
         if (bundledVersion > currentVersion) {
             backupCurrentFile();
+            applyMigrations(currentVersion);
             this.configuration.set("config-version", bundledVersion);
             needsSave = true;
         }
@@ -139,6 +140,31 @@ public final class ConfigFile {
             Files.copy(this.file.toPath(), backupFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException exception) {
             throw new IllegalStateException("Не удалось создать резервную копию конфига: " + this.file.getName(), exception);
+        }
+    }
+
+    private void applyMigrations(int currentVersion) {
+        if (this.definition.migrations().isEmpty()) {
+            return;
+        }
+
+        for (ConfigMigration migration : this.definition.migrations()) {
+            if (migration.version() <= currentVersion) {
+                continue;
+            }
+
+            for (String key : this.configuration.getKeys(true)) {
+                Object value = this.configuration.get(key);
+
+                if (!(value instanceof String text) || !text.contains(migration.from())) {
+                    continue;
+                }
+
+                this.configuration.set(
+                    key,
+                    text.replace(migration.from(), migration.to())
+                );
+            }
         }
     }
 
