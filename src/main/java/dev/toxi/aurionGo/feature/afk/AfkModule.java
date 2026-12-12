@@ -55,7 +55,7 @@ public final class AfkModule implements PluginModule {
         this.placeholderExpansion = new AfkPlaceholderExpansion(
             this.service,
             this.context.configManager().require(StandardConfigs.AFK),
-            this.context.plugin().getDescription().getVersion()
+            this.context.plugin().getPluginMeta().getVersion()
         );
         this.placeholderExpansion.register();
     }

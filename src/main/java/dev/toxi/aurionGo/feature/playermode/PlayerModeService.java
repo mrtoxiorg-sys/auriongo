@@ -18,7 +18,7 @@ public final class PlayerModeService {
     }
 
     public void applyGod(CommandSender sender, Player target) {
-        boolean newGod = !target.isInvulnerable();
+        boolean newGod = !target.isMarkedInvulnerable();
         target.setInvulnerable(newGod);
 
         boolean self = sender instanceof Player player && player.getUniqueId().equals(target.getUniqueId());

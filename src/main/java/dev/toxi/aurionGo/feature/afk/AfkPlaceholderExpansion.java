@@ -2,7 +2,7 @@ package dev.toxi.aurionGo.feature.afk;
 
 import dev.toxi.aurionGo.config.ConfigFile;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
@@ -59,9 +59,14 @@ public final class AfkPlaceholderExpansion extends PlaceholderExpansion {
             ? this.config.configuration().getString("indicator.afk", "&6⌚")
             : this.config.configuration().getString("indicator.online", "");
 
-        return ChatColor.translateAlternateColorCodes(
-            '&',
-            value == null ? "" : value
-        );
+        // ChatColor was removed; legacy '&' codes are handled by Adventure, and the
+        // result is rendered back to '§' codes because PlaceholderAPI returns a String.
+        return LegacyComponentSerializer
+            .legacySection()
+            .serialize(
+                LegacyComponentSerializer
+                    .legacyAmpersand()
+                    .deserialize(value == null ? "" : value)
+            );
     }
 }

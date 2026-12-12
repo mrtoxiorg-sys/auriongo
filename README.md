@@ -171,9 +171,27 @@ Swap them to solid colors or gradients, then reuse them in `messages.yml` with t
 
 ## Tech notes
 
-- Platform: Paper `1.21.11`
-- Java: `21`
-- Build: Gradle 9.5.1 (wrapper included)
+- Platform: Paper `26.3` (`io.papermc.paper:paper-api:26.3.build.273-stable`, `compileOnly`)
+- Java: `25` (Gradle toolchain, `--release 25`)
+- Build: Gradle 9.9.4 (wrapper included)
+- Optional hooks: PlaceholderAPI `2.12.3`, TAB-API `6.2.1` (both `compileOnly`)
+- JDBC drivers (loaded through `plugin.yml` → `libraries`): sqlite-jdbc `3.55.0.0`,
+  mariadb-java-client `4.0.0`, mysql-connector-j `26.10.0`
+- `plugin.yml` was double-encoded (UTF-8 text stored as CP1251 mojibake); it is now plain
+  UTF-8 again, so command/permission descriptions show Cyrillic instead of garbage
+
+### Ported from 1.21.11 to 26.3
+
+API changes handled during the port:
+
+| 1.21.11 | 26.3 |
+|---|---|
+| `Bukkit#getPotionBrewer().addPotionMix(PotionMix)` / `removePotionMix` | `Bukkit#addRecipe(BrewingRecipe)` / `Bukkit#removeRecipe(NamespacedKey)` — `PotionMix`/`PotionBrewer` are deprecated for removal, Mojang moved brewing to data-driven recipes |
+| `PotionMix.createPredicateChoice(predicate)` | `RecipeChoice.predicateChoice(predicate, displayStack)` |
+| `ItemFlag.HIDE_ADDITIONAL_TOOLTIP` | `tooltip_display` data component (`TooltipDisplay.hiddenComponents(...)`) — the flag no longer exists in the game |
+| `Entity#isInvulnerable()` (god mode toggle) | `Entity#isMarkedInvulnerable()`, i.e. the state set by `setInvulnerable` |
+| `JavaPlugin#getDescription()` | `JavaPlugin#getPluginMeta()` |
+| `ChatColor#translateAlternateColorCodes` | Adventure `LegacyComponentSerializer` (`&` → `§` codes) |
 
 ## Development
 
@@ -182,6 +200,9 @@ Run a local Paper test server with:
 ```bash
 ./gradlew runServer
 ```
+
+`runServer` downloads Paper 26.3 into `run/`; the first start stops until you accept the
+EULA in `run/eula.txt`.
 
 Build the plugin with:
 

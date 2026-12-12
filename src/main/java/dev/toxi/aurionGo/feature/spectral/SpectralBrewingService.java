@@ -1,14 +1,22 @@
 package dev.toxi.aurionGo.feature.spectral;
 
-import io.papermc.paper.potion.PotionMix;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.BrewingRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.plugin.Plugin;
 
+/**
+ * Registers the custom brewing recipes.
+ *
+ * <p>Paper 26.3 removed {@code PotionMix} / {@code PotionBrewer} in favour of the
+ * data-driven {@link BrewingRecipe}, which is a regular {@link org.bukkit.inventory.Recipe}
+ * registered through {@link Bukkit#addRecipe(org.bukkit.inventory.Recipe)}.</p>
+ */
 public final class SpectralBrewingService {
 
     private static final String MIX_MURKY = "murky_potion";
@@ -40,13 +48,19 @@ public final class SpectralBrewingService {
         addMix(
             MIX_MURKY,
             this.items.createMurky(),
-            PotionMix.createPredicateChoice(this.items::isPlainWaterBottle),
+            RecipeChoice.predicateChoice(
+                this.items::isPlainWaterBottle,
+                ItemStack.of(Material.POTION)
+            ),
             new RecipeChoice.MaterialChoice(this.settings.murkyIngredient())
         );
         addMix(
             MIX_SPECTRAL,
             this.items.createSpectralSplash(),
-            PotionMix.createPredicateChoice(this.items::isMurky),
+            RecipeChoice.predicateChoice(
+                this.items::isMurky,
+                this.items.createMurky()
+            ),
             new RecipeChoice.MaterialChoice(this.settings.spectralIngredient())
         );
 
@@ -57,7 +71,10 @@ public final class SpectralBrewingService {
         addMix(
             MIX_SPECTRAL_LINGERING,
             this.items.createSpectralLingering(),
-            PotionMix.createPredicateChoice(this.items::isSpectralSplash),
+            RecipeChoice.predicateChoice(
+                this.items::isSpectralSplash,
+                this.items.createSpectralSplash()
+            ),
             new RecipeChoice.MaterialChoice(this.settings.lingeringIngredient())
         );
     }
@@ -91,10 +108,15 @@ public final class SpectralBrewingService {
         NamespacedKey key = new NamespacedKey(this.plugin, id);
 
         try {
-            Bukkit.getPotionBrewer().addPotionMix(
-                new PotionMix(key, result, input, ingredient)
-            );
-            this.registeredKeys.add(key);
+            if (Bukkit.addRecipe(new BrewingRecipe(key, result, input, ingredient))) {
+                this.registeredKeys.add(key);
+            } else {
+                this.plugin
+                    .getLogger()
+                    .warning(
+                        "Не удалось зарегистрировать рецепт зельеварки " + key
+                    );
+            }
         } catch (Exception exception) {
             this.plugin
                 .getLogger()
@@ -109,7 +131,7 @@ public final class SpectralBrewingService {
 
     private void removeMix(NamespacedKey key) {
         try {
-            Bukkit.getPotionBrewer().removePotionMix(key);
+            Bukkit.removeRecipe(key);
         } catch (Exception exception) {
             this.plugin
                 .getLogger()

@@ -1,5 +1,7 @@
 package dev.toxi.aurionGo.feature.spectral;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -8,7 +10,6 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.ThrownPotion;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -120,6 +121,18 @@ public final class SpectralItems {
         item.editPersistentDataContainer(container ->
             container.set(this.kindKey, PersistentDataType.STRING, kind)
         );
+
+        // 26.3 dropped ItemFlag.HIDE_ADDITIONAL_TOOLTIP; individual tooltip lines are
+        // hidden through the tooltip_display data component instead.
+        if (!glowingEffect) {
+            item.setData(
+                DataComponentTypes.TOOLTIP_DISPLAY,
+                TooltipDisplay
+                    .tooltipDisplay()
+                    .addHiddenComponents(DataComponentTypes.POTION_CONTENTS)
+            );
+        }
+
         return item;
     }
 
@@ -149,10 +162,6 @@ public final class SpectralItems {
         meta.itemName(render(appearance.name()));
         meta.lore(renderLore(appearance.lore()));
         meta.setEnchantmentGlintOverride(appearance.glint() ? Boolean.TRUE : null);
-
-        if (!glowingEffect) {
-            meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
-        }
     }
 
     private List<Component> renderLore(List<String> rawLore) {
