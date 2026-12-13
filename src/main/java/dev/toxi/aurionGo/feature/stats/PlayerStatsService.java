@@ -9,6 +9,7 @@ import dev.toxi.aurionGo.storage.player.PlayerProfileRecord;
 import dev.toxi.aurionGo.storage.player.PlayerProfileRepository;
 import dev.toxi.aurionGo.storage.stats.PlayerStatsRecord;
 import dev.toxi.aurionGo.storage.stats.PlayerStatsRepository;
+import dev.toxi.aurionGo.util.TimeFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Map;
@@ -460,7 +461,7 @@ public final class PlayerStatsService {
                     "stats.playtime-line",
                     Map.of(
                         "player", nickname,
-                        "value", formatDuration(view.playtimeSeconds())
+                        "value", TimeFormat.human(view.playtimeSeconds())
                     )
                 )
             );
@@ -468,7 +469,7 @@ public final class PlayerStatsService {
         }
 
         sender.sendMessage(render("stats.header", Map.of("player", nickname)));
-        sendLine(sender, "stats.line-playtime", formatDuration(view.playtimeSeconds()));
+        sendLine(sender, "stats.line-playtime", TimeFormat.human(view.playtimeSeconds()));
         sendLine(sender, "stats.line-streak", String.valueOf(view.streakDays()));
         sendLine(sender, "stats.line-kills", String.valueOf(view.kills()));
         sendLine(sender, "stats.line-deaths", String.valueOf(view.deaths()));
@@ -534,26 +535,6 @@ public final class PlayerStatsService {
             .warning(message + ": " + exception.getMessage());
     }
 
-    static String formatDuration(long totalSeconds) {
-        long seconds = Math.max(0L, totalSeconds);
-        long days = seconds / 86400L;
-        long hours = (seconds % 86400L) / 3600L;
-        long minutes = (seconds % 3600L) / 60L;
-
-        if (days > 0L) {
-            return days + "д " + hours + "ч " + minutes + "м";
-        }
-
-        if (hours > 0L) {
-            return hours + "ч " + minutes + "м";
-        }
-
-        if (minutes > 0L) {
-            return minutes + "м";
-        }
-
-        return seconds + "с";
-    }
 
     private record StatsView(
         long playtimeSeconds,

@@ -61,6 +61,12 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - Серия заходов считается по дням: заход на следующий день +1, пропуск дня сбрасывает к 1
 - Данные лежат в таблице `aurion_player_stats` и копятся в памяти: сброс в БД раз в минуту, при выходе игрока и при выключении плагина
 
+### Restart
+- `/reboot [time|cancel]` — перезагрузка сервера с обратным отсчётом: `30`, `45s`, `5m`, `1m30s`; без аргумента — 30 секунд
+- Старт и дополнительные отметки из `reboot.yml` (`chat-marks`: 60/30/15/10) пишутся в чат
+- Последние 5 секунд — отсчёт `5..1` титром на экране, сообщением в чате и звуком с растущим тоном
+- В конце игроков кикает с сообщением, затем сервер выключается (`action: shutdown`) или перезапускается (`action: restart`, нужен рабочий `restart-script` в `spigot.yml`)
+
 ### Server monitor
 - Toggleable scoreboard with TPS, MSPT, RAM, CPU, online players, and average ping
 - Fully configurable title, lines, and sample/render intervals
@@ -115,6 +121,7 @@ Each command has exactly one permission node. **One command = one permission.**
 | `/playtime [player]` | `auriongo.command.misc.playtime` | everyone |
 | `/stats [player]` | `auriongo.command.misc.stats` | everyone |
 | `/playtime <player>`, `/stats <player>` | `auriongo.command.misc.stats.others` | op |
+| `/reboot [time|cancel]` | `auriongo.command.misc.reboot` | op |
 | `/gamemode`, `/gm`, `/gmc`, `/gms`, `/gmsp`, `/gma` | `auriongo.command.misc.gamemode` | op |
 | gamemode change notifications | `auriongo.command.misc.gamemode.notify` | op |
 | `/god [player]` | `auriongo.command.misc.god` | op |
@@ -158,6 +165,7 @@ The plugin is built around configs. Every module can be toggled in `config.yml` 
 - `integrations.yml` — PlaceholderAPI and Simple Voice Chat hooks
 - `world.yml` — switchable servers, display names, cooldown, combat block
 - `stats.yml` — playtime counting (AFK pause, idle threshold, save interval) and join streak
+- `reboot.yml` — countdown timings, on-screen title seconds, sound and restart action
 - `warns.yml` — reserved for the upcoming warn escalation system
 
 Theme colors are defined in `config.yml`:

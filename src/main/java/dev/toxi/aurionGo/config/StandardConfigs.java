@@ -21,6 +21,7 @@ public final class StandardConfigs {
     public static final ConfigDefinition WORLD = new ConfigDefinition("world", "world.yml");
     public static final ConfigDefinition SPECTRAL = new ConfigDefinition("spectral", "spectral.yml");
     public static final ConfigDefinition STATS = new ConfigDefinition("stats", "stats.yml");
+    public static final ConfigDefinition REBOOT = new ConfigDefinition("reboot", "reboot.yml");
 
     private StandardConfigs() {
     }

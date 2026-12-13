@@ -104,6 +104,18 @@ stats:
   line-kills: <fcolor:1>• Убито игроков:</fcolor:1> <fcolor:2>{value}</fcolor:2>
   line-deaths: <fcolor:1>• Смертей:</fcolor:1> <fcolor:2>{value}</fcolor:2>
   line-mob-kills: <fcolor:1>• Убито мобов:</fcolor:1> <fcolor:2>{value}</fcolor:2>
+reboot:
+  usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command} <30|45s|5m|1m30s|cancel></fcolor:2>
+  invalid-time: "<fcolor:1>Не понял время. Примеры:</fcolor:1> <fcolor:2>30</fcolor:2>, <fcolor:2>45s</fcolor:2>, <fcolor:2>5m</fcolor:2>, <fcolor:2>1m30s</fcolor:2> <fcolor:1>(максимум {max} с).</fcolor:1>"
+  scheduled: <fcolor:2>✦</fcolor:2> <fcolor:1>Перезагрузка сервера через</fcolor:1> <fcolor:2>{time}</fcolor:2><fcolor:1>.</fcolor:1>
+  countdown: <fcolor:1>Перезагрузка через</fcolor:1> <fcolor:2>{seconds}</fcolor:2> <fcolor:1>с…</fcolor:1>
+  title-main: <fcolor:2>{seconds}</fcolor:2>
+  title-subtitle: <fcolor:1>Перезагрузка сервера</fcolor:1>
+  now: <fcolor:1>Сервер перезагружается…</fcolor:1>
+  kick: <fcolor:2>✦</fcolor:2> <fcolor:1>Сервер перезагружается, возвращайся через минуту.</fcolor:1>
+  already-scheduled: <fcolor:1>Перезагрузка уже запланирована, осталось</fcolor:1> <fcolor:2>{time}</fcolor:2><fcolor:1>.</fcolor:1>
+  cancelled: <fcolor:2>✦</fcolor:2> <fcolor:1>Перезагрузка отменена.</fcolor:1>
+  not-scheduled: <fcolor:1>Перезагрузка не запланирована.</fcolor:1>
 server-monitor:
   messages:
     enabled: <fcolor:1>Мониторинг сервера включен.</fcolor:1>
@@ -320,4 +332,4 @@ punishments:
       <fcolor:3>•</fcolor:3> <fcolor>Айди:</fcolor> <fcolor:4>{id}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Модератор:</fcolor> <fcolor:4>{moderator}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Причина:</fcolor> <fcolor:4>{reason}</fcolor:4>
-config-version: 5
+config-version: 6
