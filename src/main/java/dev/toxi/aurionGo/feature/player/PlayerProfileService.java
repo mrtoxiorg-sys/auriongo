@@ -234,6 +234,22 @@ public final class PlayerProfileService {
         this.hideSettings.put(player.getUniqueId(), updated);
         applyNametagState(player);
         persistHideSettings(player, updated);
+
+        this.context
+            .plugin()
+            .getLogger()
+            .info(
+                "Nametag " +
+                player.getName() +
+                " -> " +
+                (updated.hideNametag() ? "скрыт" : "показан") +
+                " (TAB=" +
+                Bukkit.getPluginManager().isPluginEnabled("TAB") +
+                ", онлайн=" +
+                Bukkit.getOnlinePlayers().size() +
+                ")"
+            );
+
         return updated.hideNametag();
     }
 
@@ -705,32 +721,44 @@ public final class PlayerProfileService {
             return false;
         }
 
-        TabAPI tabApi = TabAPI.getInstance();
-        TabPlayer tabPlayer = tabApi.getPlayer(target.getUniqueId());
-        NameTagManager nameTagManager = tabApi.getNameTagManager();
+        try {
+            TabAPI tabApi = TabAPI.getInstance();
+            TabPlayer tabPlayer = tabApi.getPlayer(target.getUniqueId());
+            NameTagManager nameTagManager = tabApi.getNameTagManager();
 
-        if (tabPlayer == null || nameTagManager == null) {
+            if (tabPlayer == null || nameTagManager == null) {
+                return false;
+            }
+
+            nameTagManager.showNameTag(tabPlayer);
+
+            for (Player viewer : this.context.plugin().getServer().getOnlinePlayers()) {
+                TabPlayer tabViewer = tabApi.getPlayer(viewer.getUniqueId());
+
+                if (tabViewer == null) {
+                    continue;
+                }
+
+                if (isNametagHiddenFrom(target, viewer)) {
+                    nameTagManager.hideNameTag(tabPlayer, tabViewer);
+                    continue;
+                }
+
+                nameTagManager.showNameTag(tabPlayer, tabViewer);
+            }
+
+            return true;
+        } catch (Exception | LinkageError exception) {
+            // TAB не смог отработать — не оставляем игрока без скрытия,
+            // пусть дальше сработает обычный path через scoreboard-команду.
+            this.context
+                .plugin()
+                .getLogger()
+                .warning(
+                    "TAB API не смог применить nametag: " + exception.getMessage()
+                );
             return false;
         }
-
-        nameTagManager.showNameTag(tabPlayer);
-
-        for (Player viewer : this.context.plugin().getServer().getOnlinePlayers()) {
-            TabPlayer tabViewer = tabApi.getPlayer(viewer.getUniqueId());
-
-            if (tabViewer == null) {
-                continue;
-            }
-
-            if (isNametagHiddenFrom(target, viewer)) {
-                nameTagManager.hideNameTag(tabPlayer, tabViewer);
-                continue;
-            }
-
-            nameTagManager.showNameTag(tabPlayer, tabViewer);
-        }
-
-        return true;
     }
 
     private boolean applyTabNametagStateForViewer(Player viewer) {
@@ -738,36 +766,55 @@ public final class PlayerProfileService {
             return false;
         }
 
-        TabAPI tabApi = TabAPI.getInstance();
-        TabPlayer tabViewer = tabApi.getPlayer(viewer.getUniqueId());
-        NameTagManager nameTagManager = tabApi.getNameTagManager();
+        try {
+            TabAPI tabApi = TabAPI.getInstance();
+            TabPlayer tabViewer = tabApi.getPlayer(viewer.getUniqueId());
+            NameTagManager nameTagManager = tabApi.getNameTagManager();
 
-        if (tabViewer == null || nameTagManager == null) {
+            if (tabViewer == null || nameTagManager == null) {
+                return false;
+            }
+
+            for (Player target : this.context.plugin().getServer().getOnlinePlayers()) {
+                TabPlayer tabTarget = tabApi.getPlayer(target.getUniqueId());
+
+                if (tabTarget == null) {
+                    continue;
+                }
+
+                if (isNametagHiddenFrom(target, viewer)) {
+                    nameTagManager.hideNameTag(tabTarget, tabViewer);
+                    continue;
+                }
+
+                nameTagManager.showNameTag(tabTarget, tabViewer);
+            }
+
+            return true;
+        } catch (Exception | LinkageError exception) {
+            this.context
+                .plugin()
+                .getLogger()
+                .warning(
+                    "TAB API не смог применить nametag для зрителя: " +
+                    exception.getMessage()
+                );
             return false;
         }
-
-        for (Player target : this.context.plugin().getServer().getOnlinePlayers()) {
-            TabPlayer tabTarget = tabApi.getPlayer(target.getUniqueId());
-
-            if (tabTarget == null) {
-                continue;
-            }
-
-            if (isNametagHiddenFrom(target, viewer)) {
-                nameTagManager.hideNameTag(tabTarget, tabViewer);
-                continue;
-            }
-
-            nameTagManager.showNameTag(tabTarget, tabViewer);
-        }
-
-        return true;
     }
 
     public boolean isNametagHiddenFrom(Player target, Player viewer) {
-        return !target.getUniqueId().equals(viewer.getUniqueId()) &&
-        hidesNametag(target) &&
-        !viewer.hasPermission(NAMETAG_BYPASS_PERMISSION);
+        if (!hidesNametag(target)) {
+            return false;
+        }
+
+        // Свой nametag тоже скрываем: иначе в F5 (вид от третьего лица) игрок
+        // видит свой ник и думает, что /togglenametag не работает.
+        if (target.getUniqueId().equals(viewer.getUniqueId())) {
+            return true;
+        }
+
+        return !viewer.hasPermission(NAMETAG_BYPASS_PERMISSION);
     }
 
     private String resolveIpAddress(Player player) {
