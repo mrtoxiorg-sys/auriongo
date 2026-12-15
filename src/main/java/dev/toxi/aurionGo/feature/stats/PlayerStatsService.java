@@ -239,6 +239,15 @@ public final class PlayerStatsService {
         session.dirty = true;
     }
 
+    /**
+     * Наигранное время текущей сессии (с момента входа), в секундах.
+     * Считается по тем же правилам, что и /playtime: пауза в AFK и при бездействии.
+     */
+    public long sessionSeconds(Player player) {
+        Session session = this.sessions.get(player.getUniqueId());
+        return session == null ? 0L : session.sessionSeconds;
+    }
+
     public void sendPlaytime(CommandSender sender, String rawTarget) {
         sendPanel(sender, rawTarget, false);
     }
@@ -283,6 +292,7 @@ public final class PlayerStatsService {
             }
 
             session.playtimeSeconds++;
+            session.sessionSeconds++;
             session.dirty = true;
         }
     }
@@ -548,6 +558,7 @@ public final class PlayerStatsService {
 
     private static final class Session {
         private long playtimeSeconds;
+        private long sessionSeconds;
         private int streakDays;
         private long lastStreakDay;
         private int kills;

@@ -29,4 +29,41 @@ public final class TimeFormat {
 
         return rest + "с";
     }
+
+    /**
+     * Длительность словами для времени сессии: {@code 5 минут}, {@code 21 минута},
+     * {@code 1 час 0 минут}, {@code 2 часа 5 минут}.
+     */
+    public static String sessionWords(long totalSeconds) {
+        long totalMinutes = Math.max(0L, totalSeconds) / 60L;
+        long hours = totalMinutes / 60L;
+        long minutes = totalMinutes % 60L;
+        String minutesWord = plural(minutes, "минута", "минуты", "минут");
+
+        if (hours > 0L) {
+            String hoursWord = plural(hours, "час", "часа", "часов");
+            return hours + " " + hoursWord + " " + minutes + " " + minutesWord;
+        }
+
+        return minutes + " " + minutesWord;
+    }
+
+    private static String plural(long amount, String one, String few, String many) {
+        long mod100 = amount % 100L;
+        long mod10 = amount % 10L;
+
+        if (mod100 >= 11L && mod100 <= 14L) {
+            return many;
+        }
+
+        if (mod10 == 1L) {
+            return one;
+        }
+
+        if (mod10 >= 2L && mod10 <= 4L) {
+            return few;
+        }
+
+        return many;
+    }
 }
