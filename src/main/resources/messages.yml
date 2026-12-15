@@ -77,6 +77,17 @@ chat-settings:
   color-reset-actionbar: <fcolor:2>Цвет локального чата сброшен на серый.</fcolor:2>
   italic-on-actionbar: <fcolor:2>Курсив в локальном чате включён.</fcolor:2>
   italic-off-actionbar: <fcolor:2>Курсив в локальном чате выключен.</fcolor:2>
+item-rename:
+  renameitem-usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command} <новое имя></fcolor:2>
+  renamelore-usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command} <строка 1-6> <новый текст></fcolor:2>
+  invalid-line: <fcolor:1>Номер строки lore должен быть от 1 до {max}.</fcolor:1>
+  no-item: <fcolor:1>Возьмите предмет в основную руку.</fcolor:1>
+  name-too-long: "<fcolor:1>Слишком длинное имя: {length} из {max} символов.</fcolor:1>"
+  lore-too-long: "<fcolor:1>Слишком длинный текст строки: {length} из {max} символов.</fcolor:1>"
+  invalid-format: <fcolor:1>Не удалось разобрать форматирование. Проверьте теги MiniMessage и коды цвета.</fcolor:1>
+  cannot-edit: <fcolor:1>Не удалось изменить предмет.</fcolor:1>
+  item-renamed: <fcolor:2>Имя предмета изменено.</fcolor:2>
+  lore-renamed: <fcolor:2>Строка lore {line} изменена.</fcolor:2>
 afk:
   now-afk: <fcolor:2>{player} отошёл.</fcolor:2>
   return: <fcolor:2>{player} вернулся.</fcolor:2>
@@ -351,4 +362,4 @@ punishments:
       <fcolor:3>•</fcolor:3> <fcolor>Айди:</fcolor> <fcolor:4>{id}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Модератор:</fcolor> <fcolor:4>{moderator}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Причина:</fcolor> <fcolor:4>{reason}</fcolor:4>
-config-version: 7
+config-version: 8

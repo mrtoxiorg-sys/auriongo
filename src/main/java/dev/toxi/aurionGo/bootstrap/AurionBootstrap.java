@@ -9,6 +9,7 @@ import dev.toxi.aurionGo.feature.chat.ChatModule;
 import dev.toxi.aurionGo.feature.chat.ChatService;
 import dev.toxi.aurionGo.feature.gamemode.GameModeModule;
 import dev.toxi.aurionGo.feature.integration.IntegrationModule;
+import dev.toxi.aurionGo.feature.itemrename.ItemRenameModule;
 import dev.toxi.aurionGo.feature.playermode.PlayerModeModule;
 import dev.toxi.aurionGo.feature.player.PlayerDataModule;
 import dev.toxi.aurionGo.feature.punishment.PunishmentModule;
@@ -97,6 +98,7 @@ public final class AurionBootstrap {
         this.moduleManager = new ModuleManager(context);
         this.moduleManager.register(new PlayerDataModule(context));
         this.moduleManager.register(new ChatModule(context));
+        this.moduleManager.register(new ItemRenameModule(context));
         this.moduleManager.register(new AfkModule(context));
         // Статистика должна включаться после AFK: ей нужен AfkService для паузы времени.
         this.moduleManager.register(new StatsModule(context));

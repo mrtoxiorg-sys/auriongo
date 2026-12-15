@@ -39,6 +39,12 @@ commands:
   chatsettings:
     description: Открывает настройки цвета локального чата
     usage: "/chatsettings"
+  renameitem:
+    description: Переименовывает предмет в основной руке
+    usage: "/renameitem <новое имя>"
+  renamelore:
+    description: Изменяет строку lore предмета в основной руке
+    usage: "/renamelore <строка 1-6> <новый текст>"
   afk:
     description: Переключает режим АФК
     usage: "/afk"
@@ -144,6 +150,12 @@ permissions:
   auriongo.command.chat.chatsettings:
     description: Разрешает менять цвет и курсив своих сообщений в локальном чате
     default: op
+  auriongo.command.item.renameitem:
+    description: Разрешает переименовывать предметы в руке
+    default: false
+  auriongo.command.item.renamelore:
+    description: Разрешает изменять строки lore предмета в руке
+    default: false
   auriongo.command.misc.afk:
     description: Разрешает использовать /afk
     default: true

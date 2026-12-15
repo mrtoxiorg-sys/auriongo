@@ -63,6 +63,11 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - Placeholder `%session_time%` — время текущей сессии словами (`5 минут`, `1 час 20 минут`), пауза в AFK и при бездействии, как у `/playtime`
 - Данные лежат в таблице `aurion_player_stats` и копятся в памяти: сброс в БД раз в минуту, при выходе игрока и при выключении плагина
 
+### Item rename
+- `/renameitem <новое имя>` — переименовать предмет в основной руке; поддерживаются MiniMessage (`<gradient:#ffffff:#ffffff>`, `<#ffffff>`), legacy-коды и hex `&#ffffff`; до 60 видимых символов
+- `/renamelore <1-6> <текст>` — изменить строку lore предмета в основной руке; форматирование то же, что у `/renameitem`; до 120 видимых символов; если строки ещё нет, lore дополняется пустыми строками до нужного номера
+- Права отдельные, по умолчанию не выдаются: `auriongo.command.item.renameitem` и `auriongo.command.item.renamelore`
+
 ### Restart
 - `/reboot [time|cancel]` — перезагрузка сервера с обратным отсчётом: `30`, `45s`, `5m`, `1m30s`; без аргумента — 30 секунд
 - Старт и дополнительные отметки из `reboot.yml` (`chat-marks`: 60/30/15/10) пишутся в чат
@@ -147,6 +152,13 @@ Each command has exactly one permission node. **One command = one permission.**
 | `/warnlist` | `auriongo.command.punishment.warnlist` | op |
 | `/warnlistsearch <nick>` | `auriongo.command.punishment.warnlist` | op |
 | `/unwarn` | `auriongo.command.punishment.unwarn` | op |
+
+### Items
+
+| Command | Permission | Default |
+|---|---|---|
+| `/renameitem <новое имя>` | `auriongo.command.item.renameitem` | none |
+| `/renamelore <1-6> <текст>` | `auriongo.command.item.renamelore` | none |
 
 ## Placeholders
 
