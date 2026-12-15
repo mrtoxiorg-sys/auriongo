@@ -143,7 +143,7 @@ permissions:
     default: op
   auriongo.command.chat.chatsettings:
     description: Разрешает менять цвет и курсив своих сообщений в локальном чате
-    default: true
+    default: op
   auriongo.command.misc.afk:
     description: Разрешает использовать /afk
     default: true

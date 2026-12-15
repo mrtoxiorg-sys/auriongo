@@ -101,7 +101,7 @@ Each command has exactly one permission node. **One command = one permission.**
 | `/spy` | `auriongo.command.chat.spy` | op |
 | legacy colors in chat | `auriongo.command.chat.color` | op |
 | MiniMessage tags in chat | `auriongo.command.chat.minimessage` | op |
-| `/chatsettings` | `auriongo.command.chat.chatsettings` | everyone |
+| `/chatsettings` | `auriongo.command.chat.chatsettings` | op |
 
 ### Player data
 
