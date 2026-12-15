@@ -200,6 +200,42 @@ public final class ChatService {
         );
     }
 
+    public void broadcastJoin(Player player) {
+        Component message = createJoinMessage(player);
+
+        if (message == null) {
+            return;
+        }
+
+        for (Player recipient : Bukkit.getOnlinePlayers()) {
+            recipient.sendMessage(message);
+        }
+
+        this.context
+            .plugin()
+            .getServer()
+            .getConsoleSender()
+            .sendMessage(message);
+    }
+
+    public void broadcastQuit(Player player) {
+        Component message = createQuitMessage(player);
+
+        if (message == null) {
+            return;
+        }
+
+        for (Player recipient : Bukkit.getOnlinePlayers()) {
+            recipient.sendMessage(message);
+        }
+
+        this.context
+            .plugin()
+            .getServer()
+            .getConsoleSender()
+            .sendMessage(message);
+    }
+
     public void broadcastWorldSwitch(Player player, String fromServer, String toServer) {
         if (
             !this.chatConfig
@@ -425,6 +461,13 @@ public final class ChatService {
 
     private boolean isPlayerHiddenFromPrivateMessaging(Player player) {
         return SuperVanishBridge.isVanished(this.context.plugin(), player);
+    }
+
+    /**
+     * Может ли игрок быть целью личного сообщения (не скрыт ванишем).
+     */
+    public boolean isReachable(Player player) {
+        return !isPlayerHiddenFromPrivateMessaging(player);
     }
 
     private void playPrivateMessageSound(Player target) {

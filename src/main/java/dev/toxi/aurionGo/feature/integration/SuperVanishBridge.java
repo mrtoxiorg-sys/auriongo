@@ -10,7 +10,16 @@ public final class SuperVanishBridge {
     private SuperVanishBridge() {}
 
     public static boolean isVanished(Plugin plugin, Player player) {
-        if (player == null || plugin.getServer().getPluginManager().getPlugin("SuperVanish") == null) {
+        if (player == null) {
+            return false;
+        }
+
+        return isSuperVanishVanished(plugin, player)
+            || AurionAdminVanishBridge.isVanished(player);
+    }
+
+    private static boolean isSuperVanishVanished(Plugin plugin, Player player) {
+        if (plugin.getServer().getPluginManager().getPlugin("SuperVanish") == null) {
             return false;
         }
 

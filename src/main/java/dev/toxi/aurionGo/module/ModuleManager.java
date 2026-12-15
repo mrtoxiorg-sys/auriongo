@@ -7,6 +7,7 @@ import dev.toxi.aurionGo.shared.AurionContext;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.logging.Level;
 
 public final class ModuleManager {
     private final AurionContext context;
@@ -41,7 +42,19 @@ public final class ModuleManager {
         Collections.reverse(modules);
 
         for (PluginModule module : modules) {
-            module.disable();
+            try {
+                module.disable();
+            } catch (Throwable throwable) {
+                // Один упавший модуль не должен мешать выключить остальные.
+                this.context
+                    .plugin()
+                    .getLogger()
+                    .log(
+                        Level.SEVERE,
+                        "Не удалось выключить модуль " + module.id(),
+                        throwable
+                    );
+            }
         }
 
         this.activeModules.clear();

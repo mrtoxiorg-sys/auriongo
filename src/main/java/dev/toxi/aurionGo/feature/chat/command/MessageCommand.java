@@ -54,6 +54,7 @@ public final class MessageCommand implements CommandExecutor, TabCompleter {
 
         String partial = args[0].toLowerCase();
         return Bukkit.getOnlinePlayers().stream()
+                .filter(this.chatService::isReachable)
                 .map(Player::getName)
                 .filter(name -> name.toLowerCase().startsWith(partial))
                 .sorted(String.CASE_INSENSITIVE_ORDER)

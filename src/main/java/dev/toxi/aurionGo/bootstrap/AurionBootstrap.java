@@ -6,6 +6,7 @@ import dev.toxi.aurionGo.config.ConfigManager;
 import dev.toxi.aurionGo.config.StandardConfigs;
 import dev.toxi.aurionGo.feature.afk.AfkModule;
 import dev.toxi.aurionGo.feature.chat.ChatModule;
+import dev.toxi.aurionGo.feature.chat.ChatService;
 import dev.toxi.aurionGo.feature.gamemode.GameModeModule;
 import dev.toxi.aurionGo.feature.integration.IntegrationModule;
 import dev.toxi.aurionGo.feature.playermode.PlayerModeModule;
@@ -109,6 +110,7 @@ public final class AurionBootstrap {
         this.moduleManager.register(new WorldModule(context));
         this.moduleManager.register(new SpectralModule(context));
         registerRootCommand();
+        preloadShutdownClasses();
         this.moduleManager.enableAll();
     }
 
@@ -144,6 +146,31 @@ public final class AurionBootstrap {
 
         this.serviceRegistry = null;
         this.configManager = null;
+    }
+
+    /**
+     * Возвращает сервис чата для API аддонов или {@code null}, если модуль чата отключён.
+     */
+    public ChatService chatService() {
+        return this.serviceRegistry == null
+            ? null
+            : this.serviceRegistry.find(ChatService.class);
+    }
+
+    private void preloadShutdownClasses() {
+        // ModuleDisabledCommand используется только при выключении модулей.
+        // Грузим его заранее, чтобы на shutdown не зависеть от classloader'а.
+        try {
+            Class.forName(
+                "dev.toxi.aurionGo.command.ModuleDisabledCommand",
+                false,
+                getClass().getClassLoader()
+            );
+        } catch (ClassNotFoundException exception) {
+            this.plugin.getLogger().warning(
+                "Класс ModuleDisabledCommand не найден в JAR: " + exception.getMessage()
+            );
+        }
     }
 
     private void registerRootCommand() {
