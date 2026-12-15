@@ -10,6 +10,7 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - MiniMessage chat formatting with legacy color translation (`&` / `§`), configurable per permission
 - PlaceholderAPI support inside chat messages and formats
 - Local channel with radius (default 150 blocks) and global channel with `!` prefix
+- Local chat message color defaults to gray (`&7`); `/chatsettings` opens a small GUI with 9 soft colors (codes 1-9) and an italic toggle. The global channel is never recolored
 - Action bar notice when nobody is around to hear the local message
 - Private messages `/msg` (aliases `/tell`, `/m`, `/w`) with hover-to-write, reply tracking via `/r`, and configurable incoming-message sound
 - Self-notes by messaging yourself
@@ -100,6 +101,7 @@ Each command has exactly one permission node. **One command = one permission.**
 | `/spy` | `auriongo.command.chat.spy` | op |
 | legacy colors in chat | `auriongo.command.chat.color` | op |
 | MiniMessage tags in chat | `auriongo.command.chat.minimessage` | op |
+| `/chatsettings` | `auriongo.command.chat.chatsettings` | everyone |
 
 ### Player data
 
@@ -160,6 +162,7 @@ The plugin is built around configs. Every module can be toggled in `config.yml` 
 - `config.yml` — module toggles, storage backend, global theme palette
 - `messages.yml` — all player-facing messages and visible formatting
 - `chat.yml` — chat parsing, channels, join/quit messages, private-message sound
+- `chat.yml` → `chat-settings` — local-chat palette (9 soft shades for codes 1-9) and the default gray
 - `afk.yml` — auto-AFK idle time and the `%auriongo_afk%` indicator
 - `punishments.yml` — broadcasts, list page size, mute settings (voice sync, blocked commands)
 - `gamemodes.yml` — gamemode command settings

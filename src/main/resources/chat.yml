@@ -1,4 +1,4 @@
-config-version: 7
+config-version: 8
 
 formatting:
   parser: MINI_MESSAGE
@@ -25,6 +25,41 @@ channels:
   global:
     enabled: true
     prefix: "!"
+
+chat-settings:
+  # Цвет текста своих сообщений в локальном чате по умолчанию.
+  # Серый (&7). Глобальный чат не затрагивается.
+  default-color: "#AAAAAA"
+  # Мягкие оттенки для кодов 1-9 (как в Minecraft, но пастельнее).
+  # Чёрный (код 0) намеренно не используется.
+  colors:
+    "1":
+      name: "Мягкий синий"
+      hex: "#8AA9D6"
+    "2":
+      name: "Мягкий зелёный"
+      hex: "#8FBF9A"
+    "3":
+      name: "Мягкий бирюзовый"
+      hex: "#8AC7C7"
+    "4":
+      name: "Мягкий красный"
+      hex: "#D68F8F"
+    "5":
+      name: "Мягкий фиолетовый"
+      hex: "#B39CDB"
+    "6":
+      name: "Мягкий золотой"
+      hex: "#E3C38A"
+    "7":
+      name: "Мягкий серый"
+      hex: "#B8B8B8"
+    "8":
+      name: "Мягкий тёмно-серый"
+      hex: "#969696"
+    "9":
+      name: "Мягкий голубой"
+      hex: "#93A8F0"
 
 join-message:
   enabled: true

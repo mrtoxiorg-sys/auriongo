@@ -36,6 +36,9 @@ commands:
   spy:
     description: Переключает просмотр чужих личных сообщений
     usage: "/spy"
+  chatsettings:
+    description: Открывает настройки цвета локального чата
+    usage: "/chatsettings"
   afk:
     description: Переключает режим АФК
     usage: "/afk"
@@ -138,6 +141,9 @@ permissions:
   auriongo.command.chat.spy:
     description: Разрешает использовать /spy и видеть чужие личные сообщения
     default: op
+  auriongo.command.chat.chatsettings:
+    description: Разрешает менять цвет и курсив своих сообщений в локальном чате
+    default: true
   auriongo.command.misc.afk:
     description: Разрешает использовать /afk
     default: true

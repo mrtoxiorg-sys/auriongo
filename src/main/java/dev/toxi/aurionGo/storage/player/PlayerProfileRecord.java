@@ -17,6 +17,8 @@ public record PlayerProfileRecord(
         boolean hideAfkMessages,
         boolean spyEnabled,
         boolean hideNametag,
-        Long suppressJoinQuitUntil
+        Long suppressJoinQuitUntil,
+        int chatColorCode,
+        boolean chatItalic
 ) {
 }

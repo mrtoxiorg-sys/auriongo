@@ -155,7 +155,9 @@ public final class DatabaseManager implements AutoCloseable {
             hide_afk_messages BOOLEAN NOT NULL DEFAULT FALSE,
             spy_enabled BOOLEAN NOT NULL DEFAULT FALSE,
             hide_nametag BOOLEAN NOT NULL DEFAULT FALSE,
-            suppress_join_quit_until BIGINT NULL
+            suppress_join_quit_until BIGINT NULL,
+            chat_color_code INTEGER NOT NULL DEFAULT 0,
+            chat_italic BOOLEAN NOT NULL DEFAULT FALSE
         )
         """;
     }
@@ -310,6 +312,20 @@ public final class DatabaseManager implements AutoCloseable {
             "aurion_players",
             "suppress_join_quit_until",
             "BIGINT NULL"
+        );
+        ensureColumn(
+            connection,
+            statement,
+            "aurion_players",
+            "chat_color_code",
+            "INTEGER NOT NULL DEFAULT 0"
+        );
+        ensureColumn(
+            connection,
+            statement,
+            "aurion_players",
+            "chat_italic",
+            "BOOLEAN NOT NULL DEFAULT FALSE"
         );
     }
 

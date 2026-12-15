@@ -50,7 +50,7 @@ public final class PlayerProfileRepository {
     public Optional<PlayerProfileRecord> findByNickname(String nickname)
         throws SQLException {
         String sql = """
-            SELECT uuid, nickname, ip_address, first_join, last_join, banned, ban_expires_at, muted, mute_expires_at, active_warns, hide_join_leave_messages, hide_afk_messages, spy_enabled, hide_nametag, suppress_join_quit_until
+            SELECT uuid, nickname, ip_address, first_join, last_join, banned, ban_expires_at, muted, mute_expires_at, active_warns, hide_join_leave_messages, hide_afk_messages, spy_enabled, hide_nametag, suppress_join_quit_until, chat_color_code, chat_italic
             FROM aurion_players
             WHERE LOWER(nickname) = LOWER(?)
             LIMIT 1
@@ -83,7 +83,9 @@ public final class PlayerProfileRepository {
                         resultSet.getBoolean("hide_afk_messages"),
                         resultSet.getBoolean("spy_enabled"),
                         resultSet.getBoolean("hide_nametag"),
-                        getNullableLong(resultSet, "suppress_join_quit_until")
+                        getNullableLong(resultSet, "suppress_join_quit_until"),
+                        resultSet.getInt("chat_color_code"),
+                        resultSet.getBoolean("chat_italic")
                     )
                 );
             }
@@ -92,7 +94,7 @@ public final class PlayerProfileRepository {
 
     public Optional<PlayerProfileRecord> findByUuid(UUID uuid) throws SQLException {
         String sql = """
-            SELECT uuid, nickname, ip_address, first_join, last_join, banned, ban_expires_at, muted, mute_expires_at, active_warns, hide_join_leave_messages, hide_afk_messages, spy_enabled, hide_nametag, suppress_join_quit_until
+            SELECT uuid, nickname, ip_address, first_join, last_join, banned, ban_expires_at, muted, mute_expires_at, active_warns, hide_join_leave_messages, hide_afk_messages, spy_enabled, hide_nametag, suppress_join_quit_until, chat_color_code, chat_italic
             FROM aurion_players
             WHERE uuid = ?
             LIMIT 1
@@ -125,7 +127,9 @@ public final class PlayerProfileRepository {
                         resultSet.getBoolean("hide_afk_messages"),
                         resultSet.getBoolean("spy_enabled"),
                         resultSet.getBoolean("hide_nametag"),
-                        getNullableLong(resultSet, "suppress_join_quit_until")
+                        getNullableLong(resultSet, "suppress_join_quit_until"),
+                        resultSet.getInt("chat_color_code"),
+                        resultSet.getBoolean("chat_italic")
                     )
                 );
             }
@@ -135,7 +139,7 @@ public final class PlayerProfileRepository {
     public List<PlayerProfileRecord> findByIpAddress(String ipAddress)
         throws SQLException {
         String sql = """
-            SELECT uuid, nickname, ip_address, first_join, last_join, banned, ban_expires_at, muted, mute_expires_at, active_warns, hide_join_leave_messages, hide_afk_messages, spy_enabled, hide_nametag, suppress_join_quit_until
+            SELECT uuid, nickname, ip_address, first_join, last_join, banned, ban_expires_at, muted, mute_expires_at, active_warns, hide_join_leave_messages, hide_afk_messages, spy_enabled, hide_nametag, suppress_join_quit_until, chat_color_code, chat_italic
             FROM aurion_players
             WHERE uuid IN (
                 SELECT player_uuid
@@ -171,7 +175,9 @@ public final class PlayerProfileRepository {
                             resultSet.getBoolean("hide_afk_messages"),
                             resultSet.getBoolean("spy_enabled"),
                             resultSet.getBoolean("hide_nametag"),
-                            getNullableLong(resultSet, "suppress_join_quit_until")
+                            getNullableLong(resultSet, "suppress_join_quit_until"),
+                            resultSet.getInt("chat_color_code"),
+                            resultSet.getBoolean("chat_italic")
                         )
                     );
                 }
@@ -253,7 +259,7 @@ public final class PlayerProfileRepository {
         throws SQLException {
         String sql = """
             UPDATE aurion_players
-            SET hide_join_leave_messages = ?, hide_afk_messages = ?, spy_enabled = ?, hide_nametag = ?
+            SET hide_join_leave_messages = ?, hide_afk_messages = ?, spy_enabled = ?, hide_nametag = ?, chat_color_code = ?, chat_italic = ?
             WHERE uuid = ?
             """;
 
@@ -265,7 +271,9 @@ public final class PlayerProfileRepository {
             statement.setBoolean(2, settings.hideAfkMessages());
             statement.setBoolean(3, settings.spyEnabled());
             statement.setBoolean(4, settings.hideNametag());
-            statement.setString(5, uuid.toString());
+            statement.setInt(5, settings.chatColorCode());
+            statement.setBoolean(6, settings.chatItalic());
+            statement.setString(7, uuid.toString());
             statement.executeUpdate();
         }
     }

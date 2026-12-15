@@ -37,6 +37,7 @@ public final class ChatService {
     private final MessageFormatter messageFormatter;
     private final PlayerProfileService playerProfileService;
     private final PlaceholderApiBridge placeholderApiBridge;
+    private final ChatSettingsService chatSettingsService;
     private PlayerIgnoreRepository ignoreRepository;
     private Method interactiveChatMarkSenderMethod;
     private final ReplyTracker replyTracker = new ReplyTracker();
@@ -56,6 +57,7 @@ public final class ChatService {
             .serviceRegistry()
             .require(PlayerProfileService.class);
         this.placeholderApiBridge = new PlaceholderApiBridge(context.plugin());
+        this.chatSettingsService = new ChatSettingsService(context);
         this.interactiveChatMarkSenderMethod =
             resolveInteractiveChatMarkSender();
     }
@@ -73,6 +75,14 @@ public final class ChatService {
             interactiveContent,
             true
         );
+
+        if (!route.global()) {
+            renderedMessage = this.chatSettingsService.styleLocalMessage(
+                sender,
+                renderedMessage
+            );
+        }
+
         event.message(renderedMessage);
 
         if (!route.global()) {
@@ -468,6 +478,10 @@ public final class ChatService {
      */
     public boolean isReachable(Player player) {
         return !isPlayerHiddenFromPrivateMessaging(player);
+    }
+
+    public ChatSettingsService chatSettings() {
+        return this.chatSettingsService;
     }
 
     private void playPrivateMessageSound(Player target) {

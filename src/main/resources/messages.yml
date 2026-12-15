@@ -58,6 +58,25 @@ chat:
     player-hover-write: <fcolor:2>Написать {player}</fcolor:2>
     spy-enabled: <fcolor:2>Просмотр личных сообщений включен.</fcolor:2>
     spy-disabled: <fcolor:1>Просмотр личных сообщений выключен.</fcolor:1>
+chat-settings:
+  title: <fcolor:2>Настройки чата</fcolor:2>
+  color-name: "<color:{hex}>Цвет {code} · {name}</color>"
+  color-lore: <fcolor:1>Нажмите, чтобы выбрать этот цвет для своих сообщений в локальном чате.</fcolor:1>
+  color-selected: <fcolor:2>✔ Выбран</fcolor:2>
+  reset-name: <fcolor:1>Сбросить цвет</fcolor:1>
+  reset-lore: <fcolor:1>Вернуть серый цвет по умолчанию (&7).</fcolor:1>
+  reset-selected: <fcolor:2>✔ Сейчас используется серый по умолчанию</fcolor:2>
+  italic-name: "<fcolor:2>Курсив: {state}</fcolor:2>"
+  italic-enabled: включён
+  italic-disabled: выключен
+  italic-lore: <fcolor:1>Нажмите, чтобы включить или выключить наклон текста в локальном чате.</fcolor:1>
+  preview-name: <fcolor:2>Предпросмотр</fcolor:2>
+  preview-text: "<color:{hex}>Так выглядит ваше сообщение в локальном чате.</color>"
+  preview-lore: <fcolor:1>Цвет и курсив действуют только в локальном чате.</fcolor:1>
+  color-set-actionbar: <fcolor:2>Цвет локального чата изменён.</fcolor:2>
+  color-reset-actionbar: <fcolor:2>Цвет локального чата сброшен на серый.</fcolor:2>
+  italic-on-actionbar: <fcolor:2>Курсив в локальном чате включён.</fcolor:2>
+  italic-off-actionbar: <fcolor:2>Курсив в локальном чате выключен.</fcolor:2>
 afk:
   now-afk: <fcolor:2>{player} отошёл.</fcolor:2>
   return: <fcolor:2>{player} вернулся.</fcolor:2>
@@ -332,4 +351,4 @@ punishments:
       <fcolor:3>•</fcolor:3> <fcolor>Айди:</fcolor> <fcolor:4>{id}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Модератор:</fcolor> <fcolor:4>{moderator}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Причина:</fcolor> <fcolor:4>{reason}</fcolor:4>
-config-version: 6
+config-version: 7

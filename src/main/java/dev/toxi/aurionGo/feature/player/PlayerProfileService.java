@@ -266,6 +266,35 @@ public final class PlayerProfileService {
         return updated.spyEnabled();
     }
 
+    public int chatColorCode(Player player) {
+        return getHideSettings(player).chatColorCode();
+    }
+
+    public boolean chatItalic(Player player) {
+        return getHideSettings(player).chatItalic();
+    }
+
+    public void setChatColorCode(Player player, int colorCode) {
+        if (colorCode < 0 || colorCode > 9) {
+            return;
+        }
+
+        HideSettings updated = getHideSettings(player).withChatColorCode(
+            colorCode
+        );
+        this.hideSettings.put(player.getUniqueId(), updated);
+        persistHideSettings(player, updated);
+    }
+
+    public boolean toggleChatItalic(Player player) {
+        HideSettings updated = getHideSettings(player).withChatItalic(
+            !chatItalic(player)
+        );
+        this.hideSettings.put(player.getUniqueId(), updated);
+        persistHideSettings(player, updated);
+        return updated.chatItalic();
+    }
+
     public void sendPlayerInfo(CommandSender sender, String nickname) {
         this.context
             .plugin()
@@ -600,7 +629,9 @@ public final class PlayerProfileService {
                         profile.hideJoinLeaveMessages(),
                         profile.hideAfkMessages(),
                         profile.spyEnabled(),
-                        profile.hideNametag()
+                        profile.hideNametag(),
+                        validChatColorCode(profile.chatColorCode()),
+                        profile.chatItalic()
                     )
                 )
                 .orElse(HideSettings.DEFAULT);
@@ -616,6 +647,10 @@ public final class PlayerProfileService {
                 );
             return HideSettings.DEFAULT;
         }
+    }
+
+    private int validChatColorCode(int colorCode) {
+        return colorCode >= 1 && colorCode <= 9 ? colorCode : 0;
     }
 
     private void persistHideSettings(Player player, HideSettings settings) {
