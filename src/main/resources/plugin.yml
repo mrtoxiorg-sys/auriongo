@@ -198,6 +198,9 @@ permissions:
   auriongo.command.misc.world:
     description: Разрешает использовать /world
     default: true
+  auriongo.bypass.world.cooldown:
+    description: Разрешает использовать /world без кулдауна
+    default: op
   auriongo.command.misc.god:
     description: Разрешает использовать /god
     default: op

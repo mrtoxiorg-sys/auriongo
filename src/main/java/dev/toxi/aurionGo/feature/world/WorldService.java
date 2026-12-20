@@ -12,6 +12,9 @@ import org.bukkit.entity.Player;
 
 public final class WorldService {
 
+    public static final String COOLDOWN_BYPASS_PERMISSION =
+        "auriongo.bypass.world.cooldown";
+
     private final AurionContext context;
     private final MessageFormatter messageFormatter;
     private final WorldSettings settings;
@@ -69,8 +72,16 @@ public final class WorldService {
             return;
         }
 
-        if (rejectByTimer(player, "world.cooldown", this.guard.cooldownRemaining(uniqueId, now))) {
-            return;
+        if (!player.hasPermission(COOLDOWN_BYPASS_PERMISSION)) {
+            if (
+                rejectByTimer(
+                    player,
+                    "world.cooldown",
+                    this.guard.cooldownRemaining(uniqueId, now)
+                )
+            ) {
+                return;
+            }
         }
 
         this.guard.markPending(uniqueId);

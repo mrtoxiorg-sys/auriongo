@@ -86,6 +86,7 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 ### World switching
 - `/world` — switch between two configured BungeeCord servers with pretty display names
 - Cooldown, combat tag blocking (damage-based), connect delay, and 5-second lookup timeout
+- `auriongo.bypass.world.cooldown` — ignore the `/world` cooldown (combat blocking still applies)
 - Portal particles and teleport sound on switch
 - World-switch chat message, join/quit messages suppressed on switch to avoid spam
 
@@ -131,6 +132,7 @@ Each command has exactly one permission node. **One command = one permission.**
 | `/auriongo reload` | `auriongo.command.misc.reload` | op |
 | `/servermonitor` | `auriongo.command.misc.servermonitor` | op |
 | `/world` | `auriongo.command.misc.world` | everyone |
+| `/world` without cooldown | `auriongo.bypass.world.cooldown` | op |
 | `/playtime [player]` | `auriongo.command.misc.playtime` | everyone |
 | `/stats [player]` | `auriongo.command.misc.stats` | everyone |
 | `/playtime <player>`, `/stats <player>` | `auriongo.command.misc.stats.others` | op |
