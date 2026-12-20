@@ -69,6 +69,7 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - `/stats [player]` — панель в чате: наигранное время, серия заходов подряд (🔥), убийства игроков, смерти, убийства мобов
 - Серия заходов считается по дням: заход на следующий день +1, пропуск дня сбрасывает к 1
 - Placeholder `%session_time%` — время текущей сессии словами (`5 минут`, `1 час 20 минут`), пауза в AFK и при бездействии, как у `/playtime`
+- Placeholder `%streak_days%` — текущая серия заходов в днях, как в `/stats`; для оффлайн-игрока — `0`
 - Данные лежат в таблице `aurion_player_stats` и копятся в памяти: сброс в БД раз в минуту, при выходе игрока и при выключении плагина
 
 ### Item rename
@@ -187,6 +188,7 @@ Each command has exactly one permission node. **One command = one permission.**
 |---|---|
 | `%auriongo_afk%` | `&6⌚` (configurable) when the player is AFK, empty string otherwise |
 | `%session_time%` | Time in the current session in words: `5 минут`, `1 час 20 минут` (same pause rules as `/playtime`) |
+| `%streak_days%` | Current join streak in days, same value as `/stats` (0 for an offline player) |
 
 ## Configuration
 

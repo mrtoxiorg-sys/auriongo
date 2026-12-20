@@ -18,6 +18,7 @@ public final class StatsModule implements PluginModule {
     private PlayerStatsService service;
     private StatsListener listener;
     private SessionTimePlaceholderExpansion placeholderExpansion;
+    private StreakPlaceholderExpansion streakPlaceholderExpansion;
 
     public StatsModule(AurionContext context) {
         this.context = context;
@@ -74,6 +75,11 @@ public final class StatsModule implements PluginModule {
             this.placeholderExpansion = null;
         }
 
+        if (this.streakPlaceholderExpansion != null) {
+            this.streakPlaceholderExpansion.unregister();
+            this.streakPlaceholderExpansion = null;
+        }
+
         if (this.service != null) {
             this.service.shutdown();
             this.service = null;
@@ -101,6 +107,11 @@ public final class StatsModule implements PluginModule {
             this.context.plugin().getPluginMeta().getVersion()
         );
         this.placeholderExpansion.register();
+        this.streakPlaceholderExpansion = new StreakPlaceholderExpansion(
+            this.service,
+            this.context.plugin().getPluginMeta().getVersion()
+        );
+        this.streakPlaceholderExpansion.register();
     }
 
     private void registerCommand(

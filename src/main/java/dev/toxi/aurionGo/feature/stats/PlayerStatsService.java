@@ -248,6 +248,15 @@ public final class PlayerStatsService {
         return session == null ? 0L : session.sessionSeconds;
     }
 
+    /**
+     * Текущая серия заходов игрока (дни), как в /stats.
+     * До загрузки сессии (или для оффлайн-игрока) возвращает 0.
+     */
+    public int streakDays(Player player) {
+        Session session = this.sessions.get(player.getUniqueId());
+        return session == null ? 0 : session.streakDays;
+    }
+
     public void sendPlaytime(CommandSender sender, String rawTarget) {
         sendPanel(sender, rawTarget, false);
     }
