@@ -19,6 +19,7 @@ public final class StandardConfigs {
     public static final ConfigDefinition INTEGRATIONS = new ConfigDefinition("integrations", "integrations.yml");
     public static final ConfigDefinition SERVER_MONITOR = new ConfigDefinition("server-monitor", "servermonitor.yml");
     public static final ConfigDefinition WORLD = new ConfigDefinition("world", "world.yml");
+    public static final ConfigDefinition SIZE = new ConfigDefinition("size", "size.yml");
     public static final ConfigDefinition SPECTRAL = new ConfigDefinition("spectral", "spectral.yml");
     public static final ConfigDefinition STATS = new ConfigDefinition("stats", "stats.yml");
     public static final ConfigDefinition REBOOT = new ConfigDefinition("reboot", "reboot.yml");

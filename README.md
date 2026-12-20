@@ -56,6 +56,14 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - `/fly [player]` — toggle flight for yourself or another player
 - Staff notifications on god/fly changes (`auriongo.command.misc.playermode.notify`)
 
+### Player size
+- `/size <value>` — изменить свой размер через атрибут `minecraft:scale`; значение меняется плавно (`transition-ticks` в `size.yml`)
+- `/size <nick> <value>` — изменить размер другого игрока; нужно отдельное право `auriongo.size.others`
+- Основное право `auriongo.size` по умолчанию не выдаётся
+- Глобальные границы задаются в `size.yml` (`min-size`, `max-size`)
+- Индивидуальные/групповые границы — права `auriongo.size.max.<value>` и `auriongo.size.min.<value>`; действует более строгий предел из прав и конфига
+- Если запросить размер выше/ниже допустимого, игрок получает сообщение с допустимым пределом, а размер выставляется на этот предел
+
 ### Statistics
 - `/playtime [player]` — наигранное время; время не идёт, пока игрок в `/afk` или не двигался дольше 10 минут (`stats.yml`)
 - `/stats [player]` — панель в чате: наигранное время, серия заходов подряд (🔥), убийства игроков, смерти, убийства мобов
@@ -144,6 +152,8 @@ Each command has exactly one permission node. **One command = one permission.**
 | `/god [player]` | `auriongo.command.misc.god` | op |
 | `/fly [player]` | `auriongo.command.misc.fly` | op |
 | god/fly change notifications | `auriongo.command.misc.playermode.notify` | op |
+| `/size <значение>` | `auriongo.size` | none |
+| `/size <ник> <значение>` | `auriongo.size.others` (вместе с `auriongo.size`) | none |
 
 ### Punishments
 
@@ -192,6 +202,7 @@ The plugin is built around configs. Every module can be toggled in `config.yml` 
 - `servermonitor.yml` — scoreboard title, lines, and update intervals
 - `integrations.yml` — PlaceholderAPI and Simple Voice Chat hooks
 - `world.yml` — switchable servers, display names, cooldown, combat block
+- `size.yml` — global `min-size` / `max-size` limits and smooth transition duration
 - `stats.yml` — playtime counting (AFK pause, idle threshold, save interval) and join streak
 - `reboot.yml` — countdown timings, on-screen title seconds, sound and restart action
 - `warns.yml` — reserved for the upcoming warn escalation system

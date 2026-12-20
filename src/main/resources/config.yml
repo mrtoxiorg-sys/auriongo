@@ -1,4 +1,4 @@
-config-version: 9
+config-version: 10
 
 modules:
   afk:
@@ -12,6 +12,8 @@ modules:
   item-tools:
     enabled: true
   gamemode:
+    enabled: true
+  size:
     enabled: true
   punishments:
     enabled: true

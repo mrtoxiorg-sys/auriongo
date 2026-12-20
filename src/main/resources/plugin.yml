@@ -130,6 +130,9 @@ commands:
   fly:
     description: Переключает режим полёта
     usage: "/fly [игрок]"
+  size:
+    description: Изменяет размер игрока
+    usage: "/size <значение> | /size <ник> <значение>"
   playtime:
     description: Показывает наигранное время
     usage: "/playtime [ник]"
@@ -172,6 +175,12 @@ permissions:
   auriongo.command.item.shulkercolor:
     description: Разрешает менять цвет шалкера в руке
     default: op
+  auriongo.size:
+    description: Разрешает менять свой размер командой /size
+    default: false
+  auriongo.size.others:
+    description: Разрешает менять размер других игроков командой /size
+    default: false
   auriongo.command.misc.afk:
     description: Разрешает использовать /afk
     default: true
