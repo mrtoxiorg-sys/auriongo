@@ -88,6 +88,36 @@ item-rename:
   cannot-edit: <fcolor:1>Не удалось изменить предмет.</fcolor:1>
   item-renamed: <fcolor:2>Имя предмета изменено.</fcolor:2>
   lore-renamed: <fcolor:2>Строка lore {line} изменена.</fcolor:2>
+item-tools:
+  hat-usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command}</fcolor:2>
+  hat-applied: <fcolor:2>Предмет надет на голову.</fcolor:2>
+  no-item: <fcolor:1>Возьмите предмет в основную руку.</fcolor:1>
+  shulkercolor-usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command}</fcolor:2>
+  no-shulker: <fcolor:1>Возьмите шалкер в руку.</fcolor:1>
+  color-changed: <fcolor:2>Цвет шалкера изменён на {color}.</fcolor:2>
+  cannot-change: <fcolor:1>Не удалось изменить цвет шалкера.</fcolor:1>
+  shulker:
+    title: <fcolor:2>Цвет шалкера</fcolor:2>
+    color-name: "<color:{hex}>{color}</color>"
+    color-lore: <fcolor:1>Нажмите, чтобы покрасить шалкер в руке.</fcolor:1>
+    selected: <fcolor:2>✔ Текущий цвет</fcolor:2>
+    colors:
+      white: Белый
+      orange: Оранжевый
+      magenta: Пурпурный
+      light_blue: Голубой
+      yellow: Жёлтый
+      lime: Лаймовый
+      pink: Розовый
+      gray: Серый
+      light_gray: Светло-серый
+      cyan: Бирюзовый
+      purple: Фиолетовый
+      blue: Синий
+      brown: Коричневый
+      green: Зелёный
+      red: Красный
+      black: Чёрный
 afk:
   now-afk: <fcolor:2>{player} отошёл.</fcolor:2>
   return: <fcolor:2>{player} вернулся.</fcolor:2>
@@ -362,4 +392,4 @@ punishments:
       <fcolor:3>•</fcolor:3> <fcolor>Айди:</fcolor> <fcolor:4>{id}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Модератор:</fcolor> <fcolor:4>{moderator}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Причина:</fcolor> <fcolor:4>{reason}</fcolor:4>
-config-version: 8
+config-version: 9

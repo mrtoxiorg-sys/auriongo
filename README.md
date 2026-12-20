@@ -68,6 +68,11 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - `/renamelore <1-6> <текст>` — изменить строку lore предмета в основной руке; форматирование то же, что у `/renameitem`; до 120 видимых символов; если строки ещё нет, lore дополняется пустыми строками до нужного номера
 - Права отдельные, по умолчанию не выдаются: `auriongo.command.item.renameitem` и `auriongo.command.item.renamelore`
 
+### Item tools
+- `/hat` — надеть предмет из основной руки на голову; если на голове уже есть предмет, он меняется местами с предметом в руке
+- `/shulkercolor` — открыть GUI с 16 цветами шалкеров и перекрасить шалкер из основной или второй руки; имя, lore, компоненты и содержимое контейнера сохраняются
+- Права отдельные: `auriongo.command.item.hat` и `auriongo.command.item.shulkercolor` (по умолчанию `op`)
+
 ### Restart
 - `/reboot [time|cancel]` — перезагрузка сервера с обратным отсчётом: `30`, `45s`, `5m`, `1m30s`; без аргумента — 30 секунд
 - Старт и дополнительные отметки из `reboot.yml` (`chat-marks`: 60/30/15/10) пишутся в чат
@@ -159,6 +164,8 @@ Each command has exactly one permission node. **One command = one permission.**
 |---|---|---|
 | `/renameitem <новое имя>` | `auriongo.command.item.renameitem` | none |
 | `/renamelore <1-6> <текст>` | `auriongo.command.item.renamelore` | none |
+| `/hat` | `auriongo.command.item.hat` | op |
+| `/shulkercolor` | `auriongo.command.item.shulkercolor` | op |
 
 ## Placeholders
 

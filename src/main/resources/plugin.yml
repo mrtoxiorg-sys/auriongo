@@ -45,6 +45,12 @@ commands:
   renamelore:
     description: Изменяет строку lore предмета в основной руке
     usage: "/renamelore <строка 1-6> <новый текст>"
+  hat:
+    description: Надевает предмет из основной руки на голову
+    usage: "/hat"
+  shulkercolor:
+    description: Открывает выбор цвета шалкера в руке
+    usage: "/shulkercolor"
   afk:
     description: Переключает режим АФК
     usage: "/afk"
@@ -156,6 +162,12 @@ permissions:
   auriongo.command.item.renamelore:
     description: Разрешает изменять строки lore предмета в руке
     default: false
+  auriongo.command.item.hat:
+    description: Разрешает надевать предмет из руки на голову
+    default: op
+  auriongo.command.item.shulkercolor:
+    description: Разрешает менять цвет шалкера в руке
+    default: op
   auriongo.command.misc.afk:
     description: Разрешает использовать /afk
     default: true

@@ -1,4 +1,4 @@
-config-version: 8
+config-version: 9
 
 modules:
   afk:
@@ -8,6 +8,8 @@ modules:
   chat:
     enabled: true
   item-rename:
+    enabled: true
+  item-tools:
     enabled: true
   gamemode:
     enabled: true
