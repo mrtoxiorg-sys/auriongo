@@ -1,16 +1,19 @@
 package dev.toxi.aurionGo.feature.world;
 
 import dev.toxi.aurionGo.command.ModuleDisabledCommand;
+import dev.toxi.aurionGo.feature.world.command.HubCommand;
 import dev.toxi.aurionGo.feature.world.command.WorldCommand;
 import dev.toxi.aurionGo.message.MessageFormatter;
 import dev.toxi.aurionGo.module.PluginModule;
 import dev.toxi.aurionGo.shared.AurionContext;
+import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.event.HandlerList;
 
 public final class WorldModule implements PluginModule {
 
     private static final String COMMAND_NAME = "world";
+    private static final String HUB_COMMAND_NAME = "hub";
 
     private final AurionContext context;
     private WorldService service;
@@ -38,7 +41,8 @@ public final class WorldModule implements PluginModule {
             .getPluginManager()
             .registerEvents(this.listener, this.context.plugin());
 
-        registerCommand(new WorldCommand(this.service));
+        registerCommand(COMMAND_NAME, new WorldCommand(this.service));
+        registerCommand(HUB_COMMAND_NAME, new HubCommand(this.service));
     }
 
     @Override
@@ -57,16 +61,20 @@ public final class WorldModule implements PluginModule {
             this.service = null;
         }
 
-        unregisterCommand(formatter);
+        unregisterCommand(COMMAND_NAME, formatter);
+        unregisterCommand(HUB_COMMAND_NAME, formatter);
         this.context.serviceRegistry().unregister(WorldService.class);
     }
 
-    private void registerCommand(WorldCommand executor) {
-        PluginCommand command = this.context.plugin().getCommand(COMMAND_NAME);
+    private void registerCommand(
+        String name,
+        CommandExecutor executor
+    ) {
+        PluginCommand command = this.context.plugin().getCommand(name);
 
         if (command == null) {
             throw new IllegalStateException(
-                "Missing command registration in plugin.yml: " + COMMAND_NAME
+                "Missing command registration in plugin.yml: " + name
             );
         }
 
@@ -74,8 +82,11 @@ public final class WorldModule implements PluginModule {
         command.setTabCompleter(null);
     }
 
-    private void unregisterCommand(MessageFormatter formatter) {
-        PluginCommand command = this.context.plugin().getCommand(COMMAND_NAME);
+    private void unregisterCommand(
+        String name,
+        MessageFormatter formatter
+    ) {
+        PluginCommand command = this.context.plugin().getCommand(name);
 
         if (command == null) {
             return;

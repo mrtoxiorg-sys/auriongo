@@ -120,6 +120,10 @@ commands:
   world:
     description: Переключает между vanilla и mf
     usage: "/world"
+  hub:
+    description: Отправляет игрока в лобби
+    usage: "/hub"
+    aliases: [lobby]
   god:
     description: Переключает режим бессмертия
     usage: "/god [игрок]"
@@ -201,6 +205,9 @@ permissions:
   auriongo.bypass.world.cooldown:
     description: Разрешает использовать /world без кулдауна
     default: op
+  auriongo.command.misc.hub:
+    description: Разрешает использовать /hub и /lobby
+    default: true
   auriongo.command.misc.god:
     description: Разрешает использовать /god
     default: op

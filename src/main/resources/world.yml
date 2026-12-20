@@ -1,4 +1,7 @@
-config-version: 1
+config-version: 2
+
+# Сервер (BungeeCord/Velocity), на который отправляет команда /hub (/lobby).
+lobby-server: lobby
 
 servers:
   - vanilla

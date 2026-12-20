@@ -32,9 +32,9 @@ out/
 run/
 logs/
 plugins/
-world/
-world_nether/
-world_the_end/
+/world/
+/world_nether/
+/world_the_end/
 
 # JVM crash dumps
 hs_err_pid*

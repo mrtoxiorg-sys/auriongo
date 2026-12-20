@@ -14,7 +14,8 @@ public record WorldSettings(
     long cooldownMillis,
     long combatBlockMillis,
     long connectDelayTicks,
-    long lookupTimeoutMillis
+    long lookupTimeoutMillis,
+    String lobbyServer
 ) {
     private static final long MILLIS_PER_SECOND = 1000L;
 
@@ -68,8 +69,20 @@ public record WorldSettings(
             Math.max(0L, configuration.getLong("cooldown-seconds", 10L)) * MILLIS_PER_SECOND,
             Math.max(0L, configuration.getLong("combat-block-seconds", 15L)) * MILLIS_PER_SECOND,
             Math.max(0L, configuration.getLong("connect-delay-ticks", 10L)),
-            Math.max(500L, configuration.getLong("lookup-timeout-millis", 5000L))
+            Math.max(500L, configuration.getLong("lookup-timeout-millis", 5000L)),
+            lobbyServer(configuration)
         );
+    }
+
+    private static String lobbyServer(FileConfiguration configuration) {
+        String raw = configuration.getString("lobby-server", "");
+
+        if (raw == null) {
+            return null;
+        }
+
+        String trimmed = raw.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private static List<String> servers(List<String> rawServers) {

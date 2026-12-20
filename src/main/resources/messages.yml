@@ -188,6 +188,8 @@ world:
   cooldown: <fcolor:1>Повторно использовать /world можно через <fcolor:2>{seconds}</fcolor:2> сек.</fcolor:1>
   combat-block: <fcolor:1>Нельзя переключить мир во время боя. Подожди <fcolor:2>{seconds}</fcolor:2> сек.</fcolor:1>
   unsupported-server: <fcolor:1>Текущий сервер <fcolor:2>{server}</fcolor:2> не участвует в переключении.</fcolor:1>
+  hub-usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/{command}</fcolor:2>
+  lobby-not-configured: <fcolor:1>Lobby-сервер не указан в world.yml (lobby-server).</fcolor:1>
 gamemode:
   usage:
     gm: |-
@@ -392,4 +394,4 @@ punishments:
       <fcolor:3>•</fcolor:3> <fcolor>Айди:</fcolor> <fcolor:4>{id}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Модератор:</fcolor> <fcolor:4>{moderator}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Причина:</fcolor> <fcolor:4>{reason}</fcolor:4>
-config-version: 9
+config-version: 10

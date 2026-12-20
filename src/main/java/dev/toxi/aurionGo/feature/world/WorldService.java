@@ -54,6 +54,28 @@ public final class WorldService {
         this.guard.forget(player.getUniqueId());
     }
 
+    public void requestLobby(Player player) {
+        String lobbyServer = this.settings.lobbyServer();
+
+        if (lobbyServer == null) {
+            player.sendMessage(
+                render("world.lobby-not-configured", Map.of())
+            );
+            return;
+        }
+
+        player.sendMessage(
+            render(
+                "world.connecting",
+                Map.of(
+                    "server",
+                    this.settings.displayName(lobbyServer)
+                )
+            )
+        );
+        this.messenger.connect(player, lobbyServer);
+    }
+
     public void requestSwitch(Player player) {
         if (!this.settings.isValid()) {
             player.sendMessage(render("world.invalid-config", Map.of()));
