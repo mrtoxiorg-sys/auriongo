@@ -255,7 +255,7 @@ public final class PlayerProfileRepository {
         }
     }
 
-    public void updateHideSettings(UUID uuid, HideSettings settings)
+    public boolean updateHideSettings(UUID uuid, HideSettings settings)
         throws SQLException {
         String sql = """
             UPDATE aurion_players
@@ -274,7 +274,7 @@ public final class PlayerProfileRepository {
             statement.setInt(5, settings.chatColorCode());
             statement.setBoolean(6, settings.chatItalic());
             statement.setString(7, uuid.toString());
-            statement.executeUpdate();
+            return statement.executeUpdate() > 0;
         }
     }
 

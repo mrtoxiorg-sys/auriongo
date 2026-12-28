@@ -86,8 +86,13 @@ public final class PlayerProfileService {
                     if (!"unknown".equals(snapshot.ipAddress())) {
                         this.repository.saveOrUpdateIpHistory(snapshot);
                     }
-                    HideSettings settings = loadHideSettings(player);
-                    this.hideSettings.put(player.getUniqueId(), settings);
+                    // Настройки могли уже загрузиться в кэш (например, при проверке
+                    // join/quit-сообщения) или измениться командой /hide, пока этот
+                    // асинхронный вход читал БД. Не перетираем более свежее состояние.
+                    this.hideSettings.putIfAbsent(
+                        player.getUniqueId(),
+                        loadHideSettings(player)
+                    );
                         this.context
                             .plugin()
                             .getServer()
@@ -141,8 +146,13 @@ public final class PlayerProfileService {
         }
 
         HideSettings loaded = loadHideSettings(player);
-        this.hideSettings.put(player.getUniqueId(), loaded);
-        return loaded;
+        HideSettings existing = this.hideSettings.putIfAbsent(
+            player.getUniqueId(),
+            loaded
+        );
+        // Между чтением из БД и записью в кэш игрок мог выполнить /hide.
+        // В этом случае побеждает уже сохранённое в кэше значение.
+        return existing == null ? loaded : existing;
     }
 
     public boolean hidesJoinLeaveMessages(Player player) {
@@ -654,28 +664,51 @@ public final class PlayerProfileService {
     }
 
     private void persistHideSettings(Player player, HideSettings settings) {
-        this.context
-            .plugin()
-            .getServer()
-            .getScheduler()
-            .runTaskAsynchronously(this.context.plugin(), task -> {
-                try {
-                    this.repository.updateHideSettings(
+        // Небольшой UPDATE одной строки сохраняем до ответа команды.
+        // Асинхронные задачи не гарантируют порядок при нескольких /hide подряд
+        // и могут быть отменены при остановке сервера до записи в БД.
+        try {
+            boolean updated = this.repository.updateHideSettings(
+                player.getUniqueId(),
+                settings
+            );
+
+            if (!updated) {
+                // Профиль создаётся асинхронно при входе. Если игрок успел
+                // выполнить /hide раньше INSERT, UPDATE не нашёл строку.
+                // Создаём профиль и повторяем сохранение настроек.
+                long now = System.currentTimeMillis();
+                this.repository.saveOrUpdateJoin(
+                    new PlayerProfileSnapshot(
                         player.getUniqueId(),
-                        settings
-                    );
-                } catch (Exception exception) {
-                    this.context
-                        .plugin()
-                        .getLogger()
-                        .warning(
-                            "Не удалось сохранить hide-настройки игрока " +
-                                player.getName() +
-                                ": " +
-                                exception.getMessage()
-                        );
-                }
-            });
+                        player.getName(),
+                        resolveIpAddress(player),
+                        now,
+                        now
+                    )
+                );
+                updated = this.repository.updateHideSettings(
+                    player.getUniqueId(),
+                    settings
+                );
+            }
+
+            if (!updated) {
+                throw new IllegalStateException(
+                    "профиль игрока не найден в aurion_players"
+                );
+            }
+        } catch (Exception exception) {
+            this.context
+                .plugin()
+                .getLogger()
+                .warning(
+                    "Не удалось сохранить hide-настройки игрока " +
+                        player.getName() +
+                        ": " +
+                        exception.getMessage()
+                );
+        }
     }
 
     public void applyNametagState(Player target) {
