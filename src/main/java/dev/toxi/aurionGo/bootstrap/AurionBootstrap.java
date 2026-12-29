@@ -30,6 +30,7 @@ import dev.toxi.aurionGo.shared.ServiceRegistry;
 import dev.toxi.aurionGo.storage.DatabaseManager;
 import dev.toxi.aurionGo.storage.player.PlayerProfileRepository;
 import dev.toxi.aurionGo.storage.stats.PlayerStatsRepository;
+import dev.toxi.aurionGo.storage.world.WorldCooldownRepository;
 import org.bukkit.command.PluginCommand;
 
 public final class AurionBootstrap {
@@ -91,6 +92,10 @@ public final class AurionBootstrap {
         this.serviceRegistry.register(
             PlayerStatsRepository.class,
             new PlayerStatsRepository(this.databaseManager)
+        );
+        this.serviceRegistry.register(
+            WorldCooldownRepository.class,
+            new WorldCooldownRepository(this.databaseManager)
         );
 
         AurionContext context = new AurionContext(

@@ -6,6 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -14,20 +15,27 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 public final class WorldMessenger implements PluginMessageListener {
 
     static final String CHANNEL = "BungeeCord";
+    private static final String COOLDOWN_CHANNEL = "auriongo:worldcooldown";
 
     private static final String SUBCHANNEL_GET_SERVER = "GetServer";
     private static final String SUBCHANNEL_CONNECT = "Connect";
+    private static final String SUBCHANNEL_FORWARD = "Forward";
+    private static final String FORWARD_TARGET = "ALL";
     private static final int MAX_SERVER_NAME_LENGTH = 128;
+    private static final int COOLDOWN_PAYLOAD_BYTES = Long.BYTES * 3;
 
     private final Plugin plugin;
     private final BiConsumer<Player, String> currentServerConsumer;
+    private final BiConsumer<UUID, Long> cooldownConsumer;
 
     public WorldMessenger(
         Plugin plugin,
-        BiConsumer<Player, String> currentServerConsumer
+        BiConsumer<Player, String> currentServerConsumer,
+        BiConsumer<UUID, Long> cooldownConsumer
     ) {
         this.plugin = plugin;
         this.currentServerConsumer = currentServerConsumer;
+        this.cooldownConsumer = cooldownConsumer;
     }
 
     public void register() {
@@ -39,6 +47,14 @@ public final class WorldMessenger implements PluginMessageListener {
             .getServer()
             .getMessenger()
             .registerIncomingPluginChannel(this.plugin, CHANNEL, this);
+        this.plugin
+            .getServer()
+            .getMessenger()
+            .registerIncomingPluginChannel(
+                this.plugin,
+                COOLDOWN_CHANNEL,
+                this
+            );
     }
 
     public void unregister() {
@@ -46,6 +62,14 @@ public final class WorldMessenger implements PluginMessageListener {
             .getServer()
             .getMessenger()
             .unregisterIncomingPluginChannel(this.plugin, CHANNEL, this);
+        this.plugin
+            .getServer()
+            .getMessenger()
+            .unregisterIncomingPluginChannel(
+                this.plugin,
+                COOLDOWN_CHANNEL,
+                this
+            );
         this.plugin
             .getServer()
             .getMessenger()
@@ -65,12 +89,37 @@ public final class WorldMessenger implements PluginMessageListener {
         player.sendPluginMessage(this.plugin, CHANNEL, output.toByteArray());
     }
 
+    public void forwardCooldown(
+        Player player,
+        UUID uniqueId,
+        long expiresAt
+    ) {
+        ByteArrayDataOutput payloadOutput = ByteStreams.newDataOutput();
+        payloadOutput.writeLong(uniqueId.getMostSignificantBits());
+        payloadOutput.writeLong(uniqueId.getLeastSignificantBits());
+        payloadOutput.writeLong(expiresAt);
+        byte[] payload = payloadOutput.toByteArray();
+
+        ByteArrayDataOutput output = ByteStreams.newDataOutput();
+        output.writeUTF(SUBCHANNEL_FORWARD);
+        output.writeUTF(FORWARD_TARGET);
+        output.writeUTF(COOLDOWN_CHANNEL);
+        output.writeShort(payload.length);
+        output.write(payload);
+        player.sendPluginMessage(this.plugin, CHANNEL, output.toByteArray());
+    }
+
     @Override
     public void onPluginMessageReceived(
         String channel,
         Player player,
         byte[] message
     ) {
+        if (COOLDOWN_CHANNEL.equals(channel)) {
+            this.readCooldown(message);
+            return;
+        }
+
         if (!CHANNEL.equals(channel)) {
             return;
         }
@@ -82,6 +131,29 @@ public final class WorldMessenger implements PluginMessageListener {
         }
 
         this.currentServerConsumer.accept(player, server);
+    }
+
+    private void readCooldown(byte[] message) {
+        if (message.length != COOLDOWN_PAYLOAD_BYTES) {
+            return;
+        }
+
+        try (
+            DataInputStream input = new DataInputStream(
+                new ByteArrayInputStream(message)
+            )
+        ) {
+            UUID uniqueId = new UUID(input.readLong(), input.readLong());
+            long expiresAt = input.readLong();
+
+            if (expiresAt <= System.currentTimeMillis()) {
+                return;
+            }
+
+            this.cooldownConsumer.accept(uniqueId, expiresAt);
+        } catch (IOException exception) {
+            // Некорректный пакет от прокси игнорируем.
+        }
     }
 
     private String readServerName(byte[] message) {

@@ -26,11 +26,19 @@ final class WorldSwitchGuard {
         );
     }
 
-    void markCooldown(UUID uniqueId) {
-        this.cooldowns.put(
+    long markCooldown(UUID uniqueId) {
+        long expiresAt =
+            System.currentTimeMillis() + this.settings.cooldownMillis();
+        return this.setCooldown(uniqueId, expiresAt);
+    }
+
+    long setCooldown(UUID uniqueId, long expiresAt) {
+        long stored = this.cooldowns.merge(
             uniqueId,
-            System.currentTimeMillis() + this.settings.cooldownMillis()
+            expiresAt,
+            Math::max
         );
+        return stored;
     }
 
     void markPending(UUID uniqueId) {
@@ -60,11 +68,21 @@ final class WorldSwitchGuard {
     }
 
     long combatRemaining(UUID uniqueId, long now) {
-        return remaining(this.combatBlocks.get(uniqueId), now);
+        return remainingSeconds(this.combatBlocks.get(uniqueId), now);
     }
 
     long cooldownRemaining(UUID uniqueId, long now) {
-        return remaining(this.cooldowns.get(uniqueId), now);
+        return remainingSeconds(this.cooldowns.get(uniqueId), now);
+    }
+
+    long cooldownUntil(UUID uniqueId, long now) {
+        Long until = this.cooldowns.get(uniqueId);
+
+        if (until == null || until <= now) {
+            return 0L;
+        }
+
+        return until;
     }
 
     void forget(UUID uniqueId) {
@@ -79,7 +97,7 @@ final class WorldSwitchGuard {
         this.pending.clear();
     }
 
-    private long remaining(Long until, long now) {
+    static long remainingSeconds(Long until, long now) {
         if (until == null || until <= now) {
             return 0L;
         }

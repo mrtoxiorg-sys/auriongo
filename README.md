@@ -93,9 +93,10 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - Fully configurable title, lines, and sample/render intervals
 
 ### World switching
-- `/world` — switch between two configured BungeeCord servers with pretty display names
+- `/world` — switch between two configured BungeeCord servers with pretty display names; works only from the Overworld (`NORMAL` environment)
 - `/hub` (alias `/lobby`) — connect the player to `lobby-server` from `world.yml`
 - Cooldown, combat tag blocking (damage-based), connect delay, and 5-second lookup timeout
+- `/world` cooldown persists in the database and is forwarded to other backend servers through the proxy
 - `auriongo.bypass.world.cooldown` — ignore the `/world` cooldown (combat blocking still applies)
 - Portal particles and teleport sound on switch
 - World-switch chat message, join/quit messages suppressed on switch to avoid spam
@@ -227,7 +228,7 @@ Swap them to solid colors or gradients, then reuse them in `messages.yml` with t
 - SQLite (default), MySQL, and MariaDB backends, selected in `config.yml`
 - SQLite uses WAL mode and waits up to `storage.sqlite.busy-timeout-ms` (10 seconds by default) for concurrent writes instead of failing with `SQLITE_BUSY`
 - JDBC drivers are loaded by Paper from `plugin.yml` (`libraries`)
-- Tables: `aurion_players`, `aurion_player_ip_history`, `aurion_punishments`, `aurion_player_stats`
+- Tables: `aurion_players`, `aurion_player_ip_history`, `aurion_punishments`, `aurion_player_stats`, `aurion_world_cooldowns`
 
 ## Tech notes
 

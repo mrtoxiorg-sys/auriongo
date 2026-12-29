@@ -5,21 +5,26 @@ import dev.toxi.aurionGo.feature.chat.ChatService;
 import dev.toxi.aurionGo.feature.player.PlayerProfileService;
 import dev.toxi.aurionGo.message.MessageFormatter;
 import dev.toxi.aurionGo.shared.AurionContext;
+import dev.toxi.aurionGo.storage.world.WorldCooldownRepository;
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 public final class WorldService {
 
     public static final String COOLDOWN_BYPASS_PERMISSION =
         "auriongo.bypass.world.cooldown";
+    private static final long MAX_FORWARDED_COOLDOWN_MILLIS = 86_400_000L;
 
     private final AurionContext context;
     private final MessageFormatter messageFormatter;
     private final WorldSettings settings;
     private final WorldSwitchGuard guard;
     private final WorldMessenger messenger;
+    private final WorldCooldownRepository cooldownRepository;
 
     public WorldService(AurionContext context) {
         this.context = context;
@@ -30,7 +35,14 @@ public final class WorldService {
             context.configManager().require(StandardConfigs.WORLD).configuration()
         );
         this.guard = new WorldSwitchGuard(this.settings);
-        this.messenger = new WorldMessenger(context.plugin(), this::onCurrentServer);
+        this.cooldownRepository = context
+            .serviceRegistry()
+            .require(WorldCooldownRepository.class);
+        this.messenger = new WorldMessenger(
+            context.plugin(),
+            this::onCurrentServer,
+            this::onRemoteCooldown
+        );
     }
 
     public void enable() {
@@ -82,6 +94,13 @@ public final class WorldService {
             return;
         }
 
+        if (
+            player.getWorld().getEnvironment() != World.Environment.NORMAL
+        ) {
+            player.sendMessage(render("world.overworld-only", Map.of()));
+            return;
+        }
+
         UUID uniqueId = player.getUniqueId();
         long now = System.currentTimeMillis();
 
@@ -95,11 +114,22 @@ public final class WorldService {
         }
 
         if (!player.hasPermission(COOLDOWN_BYPASS_PERMISSION)) {
+            long storedUntil = loadCooldown(uniqueId);
+
+            if (storedUntil > now) {
+                this.guard.setCooldown(uniqueId, storedUntil);
+            }
+
+            long cooldownUntil = Math.max(
+                this.guard.cooldownUntil(uniqueId, now),
+                storedUntil
+            );
+
             if (
                 rejectByTimer(
                     player,
                     "world.cooldown",
-                    this.guard.cooldownRemaining(uniqueId, now)
+                    WorldSwitchGuard.remainingSeconds(cooldownUntil, now)
                 )
             ) {
                 return;
@@ -122,6 +152,50 @@ public final class WorldService {
         return true;
     }
 
+    private void onRemoteCooldown(UUID uniqueId, long expiresAt) {
+        long now = System.currentTimeMillis();
+
+        if (
+            expiresAt <= now ||
+            expiresAt > now + MAX_FORWARDED_COOLDOWN_MILLIS
+        ) {
+            return;
+        }
+
+        this.guard.setCooldown(uniqueId, expiresAt);
+        persistCooldown(uniqueId, expiresAt);
+    }
+
+    private long loadCooldown(UUID uniqueId) {
+        try {
+            return this.cooldownRepository.find(uniqueId);
+        } catch (SQLException exception) {
+            this.warnStorage(
+                "Не удалось загрузить кулдаун /world игрока " + uniqueId,
+                exception
+            );
+            return 0L;
+        }
+    }
+
+    private void persistCooldown(UUID uniqueId, long expiresAt) {
+        try {
+            this.cooldownRepository.save(uniqueId, expiresAt);
+        } catch (SQLException exception) {
+            this.warnStorage(
+                "Не удалось сохранить кулдаун /world игрока " + uniqueId,
+                exception
+            );
+        }
+    }
+
+    private void warnStorage(String message, SQLException exception) {
+        this.context
+            .plugin()
+            .getLogger()
+            .warning(message + ": " + exception.getMessage());
+    }
+
     private void onCurrentServer(Player player, String currentServer) {
         if (!this.guard.consumePending(player.getUniqueId())) {
             return;
@@ -141,7 +215,10 @@ public final class WorldService {
             return;
         }
 
-        this.guard.markCooldown(player.getUniqueId());
+        UUID uniqueId = player.getUniqueId();
+        long expiresAt = this.guard.markCooldown(uniqueId);
+        persistCooldown(uniqueId, expiresAt);
+        this.messenger.forwardCooldown(player, uniqueId, expiresAt);
         player.sendMessage(
             render(
                 "world.connecting",
