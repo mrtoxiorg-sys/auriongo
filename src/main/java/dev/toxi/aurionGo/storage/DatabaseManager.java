@@ -10,11 +10,14 @@ import java.sql.Statement;
 
 public final class DatabaseManager implements AutoCloseable {
 
+    private static final long DEFAULT_SQLITE_BUSY_TIMEOUT_MILLIS = 10_000L;
+
     private final ConfigFile configFile;
     private DatabaseType type;
     private String jdbcUrl;
     private String username;
     private String password;
+    private long sqliteBusyTimeoutMillis;
 
     public DatabaseManager(ConfigFile configFile) {
         this.configFile = configFile;
@@ -31,6 +34,15 @@ public final class DatabaseManager implements AutoCloseable {
         this.password = this.configFile
             .configuration()
             .getString("storage." + this.type.configKey() + ".password", "");
+        this.sqliteBusyTimeoutMillis = Math.max(
+            0L,
+            this.configFile
+                .configuration()
+                .getLong(
+                    "storage.sqlite.busy-timeout-ms",
+                    DEFAULT_SQLITE_BUSY_TIMEOUT_MILLIS
+                )
+        );
 
         try {
             Class.forName(this.type.driverClassName());
@@ -42,18 +54,55 @@ public final class DatabaseManager implements AutoCloseable {
             );
         }
 
+        if (this.type == DatabaseType.SQLITE) {
+            enableSqliteWal();
+        }
         createSchema();
     }
 
     public Connection getConnection() throws SQLException {
         return switch (this.type) {
-            case SQLITE -> DriverManager.getConnection(this.jdbcUrl);
+            case SQLITE -> openSqliteConnection();
             case MYSQL, MARIADB -> DriverManager.getConnection(
                 this.jdbcUrl,
                 this.username,
                 this.password
             );
         };
+    }
+
+    private Connection openSqliteConnection() throws SQLException {
+        Connection connection = DriverManager.getConnection(this.jdbcUrl);
+
+        try (
+            Statement statement = connection.createStatement()
+        ) {
+            // SQLite допускает только одного писателя. Без busy-timeout
+            // параллельные записи (например, сохранение статистики всех
+            // игроков сразу) падают с SQLITE_BUSY вместо ожидания очереди.
+            statement.execute(
+                "PRAGMA busy_timeout = " + this.sqliteBusyTimeoutMillis
+            );
+            return connection;
+        } catch (SQLException exception) {
+            connection.close();
+            throw exception;
+        }
+    }
+
+    private void enableSqliteWal() {
+        try (
+            Connection connection = getConnection();
+            Statement statement = connection.createStatement()
+        ) {
+            // WAL позволяет читателям не блокировать писателя и наоборот.
+            // Режим сохраняется в файле БД; при недоступности WAL (например,
+            // на сетевой ФС) остаёмся на прежнем журнале с busy-timeout.
+            statement.execute("PRAGMA journal_mode = WAL");
+        } catch (SQLException exception) {
+            // busy_timeout уже настроен на каждом соединении и обеспечивает
+            // корректную работу и без WAL.
+        }
     }
 
     public DatabaseType type() {

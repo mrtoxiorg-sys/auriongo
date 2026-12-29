@@ -12,6 +12,7 @@ import dev.toxi.aurionGo.storage.stats.PlayerStatsRepository;
 import dev.toxi.aurionGo.util.TimeFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -113,13 +114,17 @@ public final class PlayerStatsService {
             this.saveTask = null;
         }
 
+        List<PlayerStatsRecord> records = new ArrayList<>();
+
         for (UUID uuid : new ArrayList<>(this.sessions.keySet())) {
             Session session = this.sessions.remove(uuid);
 
             if (session != null) {
-                saveBlocking(snapshot(uuid, session));
+                records.add(snapshot(uuid, session));
             }
         }
+
+        saveBlocking(records);
     }
 
     public void handleJoin(Player player) {
@@ -307,6 +312,8 @@ public final class PlayerStatsService {
     }
 
     private void flushDirty() {
+        List<PlayerStatsRecord> records = new ArrayList<>();
+
         for (Map.Entry<UUID, Session> entry : this.sessions.entrySet()) {
             Session session = entry.getValue();
 
@@ -315,7 +322,13 @@ public final class PlayerStatsService {
             }
 
             session.dirty = false;
-            saveAsync(snapshot(entry.getKey(), session));
+            records.add(snapshot(entry.getKey(), session));
+        }
+
+        if (!records.isEmpty()) {
+            // Один UPDATE на каждого игрока в одном соединении и одной
+            // транзакции: пачка не создаёт конкурирующие записи SQLite.
+            saveAsync(records);
         }
     }
 
@@ -526,25 +539,62 @@ public final class PlayerStatsService {
     }
 
     private void saveAsync(PlayerStatsRecord record) {
+        saveAsync(List.of(record));
+    }
+
+    private void saveAsync(List<PlayerStatsRecord> records) {
+        if (records.isEmpty()) {
+            return;
+        }
+
         this.context
             .plugin()
             .getServer()
             .getScheduler()
             .runTaskAsynchronously(this.context.plugin(), task -> {
                 try {
-                    this.repository.save(record);
+                    this.repository.saveAll(records);
                 } catch (Exception exception) {
-                    warn("Не удалось сохранить статистику игрока " + record.uuid(), exception);
+                    warnSaveFailure(records, exception);
                 }
             });
     }
 
     private void saveBlocking(PlayerStatsRecord record) {
-        try {
-            this.repository.save(record);
-        } catch (Exception exception) {
-            warn("Не удалось сохранить статистику игрока " + record.uuid(), exception);
+        saveBlocking(List.of(record));
+    }
+
+    private void saveBlocking(List<PlayerStatsRecord> records) {
+        if (records.isEmpty()) {
+            return;
         }
+
+        try {
+            this.repository.saveAll(records);
+        } catch (Exception exception) {
+            warnSaveFailure(records, exception);
+        }
+    }
+
+    private void warnSaveFailure(
+        List<PlayerStatsRecord> records,
+        Exception exception
+    ) {
+        if (records.size() == 1) {
+            warn(
+                "Не удалось сохранить статистику игрока " +
+                    records.get(0).uuid(),
+                exception
+            );
+            return;
+        }
+
+        warn(
+            "Не удалось сохранить статистику игроков (" +
+                records.size() +
+                " записей)",
+            exception
+        );
     }
 
     private void warn(String message, Exception exception) {

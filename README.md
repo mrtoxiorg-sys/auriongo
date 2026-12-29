@@ -225,6 +225,7 @@ Swap them to solid colors or gradients, then reuse them in `messages.yml` with t
 ## Storage
 
 - SQLite (default), MySQL, and MariaDB backends, selected in `config.yml`
+- SQLite uses WAL mode and waits up to `storage.sqlite.busy-timeout-ms` (10 seconds by default) for concurrent writes instead of failing with `SQLITE_BUSY`
 - JDBC drivers are loaded by Paper from `plugin.yml` (`libraries`)
 - Tables: `aurion_players`, `aurion_player_ip_history`, `aurion_punishments`, `aurion_player_stats`
 
