@@ -156,7 +156,7 @@ permissions:
     default: true
   auriongo.command.chat.ignore:
     description: Разрешает использовать /ignore
-    default: true
+    default: op
   auriongo.command.chat.reply:
     description: Разрешает использовать /r
     default: true

@@ -120,7 +120,7 @@ Each command has exactly one permission node. **One command = one permission.**
 | Command | Permission | Default |
 |---|---|---|
 | `/msg`, `/tell`, `/m`, `/w` | `auriongo.command.chat.msg` | everyone |
-| `/ignore <player>` | `auriongo.command.chat.ignore` | everyone |
+| `/ignore <player>` | `auriongo.command.chat.ignore` | op |
 | `/r` | `auriongo.command.chat.reply` | everyone |
 | `/broadcast`, `/ac` | `auriongo.command.chat.broadcast` | op |
 | `/spy` | `auriongo.command.chat.spy` | op |

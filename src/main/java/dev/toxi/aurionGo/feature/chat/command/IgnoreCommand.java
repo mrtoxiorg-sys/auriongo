@@ -16,6 +16,8 @@ public final class IgnoreCommand
 
     private static final String PERMISSION =
         "auriongo.command.chat.ignore";
+    private static final String AURIONGO_WILDCARD = "auriongo.*";
+    private static final String GLOBAL_WILDCARD = "*";
 
     private final ChatService chatService;
 
@@ -30,7 +32,7 @@ public final class IgnoreCommand
         String label,
         String[] args
     ) {
-        if (!sender.hasPermission(PERMISSION)) {
+        if (!canUse(sender)) {
             this.chatService.sendChatNotice(
                 sender,
                 "errors.no-permission",
@@ -107,6 +109,15 @@ public final class IgnoreCommand
         return true;
     }
 
+    private static boolean canUse(CommandSender sender) {
+        return (
+            sender.hasPermission(PERMISSION) ||
+            sender.isOp() ||
+            sender.hasPermission(AURIONGO_WILDCARD) ||
+            sender.hasPermission(GLOBAL_WILDCARD)
+        );
+    }
+
     @Override
     public List<String> onTabComplete(
         CommandSender sender,
@@ -114,7 +125,11 @@ public final class IgnoreCommand
         String alias,
         String[] args
     ) {
-        if (args.length != 1 || !(sender instanceof Player player)) {
+        if (
+            args.length != 1 ||
+            !(sender instanceof Player player) ||
+            !canUse(sender)
+        ) {
             return List.of();
         }
 
