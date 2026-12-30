@@ -82,7 +82,10 @@ public final class PlayerDataModule implements PluginModule {
             this.listener = null;
         }
 
-        this.profileService = null;
+        if (this.profileService != null) {
+            this.profileService.shutdown();
+            this.profileService = null;
+        }
         unregisterCommand("checkplayer", formatter);
         unregisterCommand("checkips", formatter);
         unregisterCommand("hide", formatter);

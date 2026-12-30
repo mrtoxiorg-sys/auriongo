@@ -46,6 +46,8 @@ chat:
   commands:
     msg:
       usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/msg <игрок> <сообщение></fcolor:2>
+    ignore:
+      usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/ignore <игрок></fcolor:2>
     reply:
       usage: <fcolor:1>Использование</fcolor:1> <fcolor:2>/r <сообщение></fcolor:2>
     broadcast:
@@ -58,6 +60,10 @@ chat:
     player-hover-write: <fcolor:2>Написать {player}</fcolor:2>
     spy-enabled: <fcolor:2>Просмотр личных сообщений включен.</fcolor:2>
     spy-disabled: <fcolor:1>Просмотр личных сообщений выключен.</fcolor:1>
+    ignore-enabled: <fcolor:2>Игрок <fcolor:1>{player}</fcolor:1> добавлен в игнор.</fcolor:2>
+    ignore-disabled: <fcolor:2>Игрок <fcolor:1>{player}</fcolor:1> убран из игнора.</fcolor:2>
+    ignore-self: <fcolor:1>Нельзя добавить в игнор самого себя.</fcolor:1>
+    ignore-failed: <fcolor:1>Не удалось сохранить настройки игнора.</fcolor:1>
 chat-settings:
   title: <fcolor:2>Настройки чата</fcolor:2>
   color-name: "<color:{hex}>Цвет {code} · {name}</color>"
@@ -405,4 +411,4 @@ punishments:
       <fcolor:3>•</fcolor:3> <fcolor>Айди:</fcolor> <fcolor:4>{id}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Модератор:</fcolor> <fcolor:4>{moderator}</fcolor:4>
       <fcolor:3>•</fcolor:3> <fcolor>Причина:</fcolor> <fcolor:4>{reason}</fcolor:4>
-config-version: 12
+config-version: 13

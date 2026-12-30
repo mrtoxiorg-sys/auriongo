@@ -28,6 +28,8 @@ import dev.toxi.aurionGo.module.ModuleManager;
 import dev.toxi.aurionGo.shared.AurionContext;
 import dev.toxi.aurionGo.shared.ServiceRegistry;
 import dev.toxi.aurionGo.storage.DatabaseManager;
+import dev.toxi.aurionGo.storage.player.PlayerIgnoreRepository;
+import dev.toxi.aurionGo.storage.player.PlayerHideSettingsRepository;
 import dev.toxi.aurionGo.storage.player.PlayerProfileRepository;
 import dev.toxi.aurionGo.storage.stats.PlayerStatsRepository;
 import dev.toxi.aurionGo.storage.world.WorldCooldownRepository;
@@ -88,6 +90,14 @@ public final class AurionBootstrap {
         this.serviceRegistry.register(
             PlayerProfileRepository.class,
             new PlayerProfileRepository(this.databaseManager)
+        );
+        this.serviceRegistry.register(
+            PlayerHideSettingsRepository.class,
+            new PlayerHideSettingsRepository(this.databaseManager)
+        );
+        this.serviceRegistry.register(
+            PlayerIgnoreRepository.class,
+            new PlayerIgnoreRepository(this.databaseManager)
         );
         this.serviceRegistry.register(
             PlayerStatsRepository.class,

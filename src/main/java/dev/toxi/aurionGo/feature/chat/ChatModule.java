@@ -3,6 +3,7 @@ package dev.toxi.aurionGo.feature.chat;
 import dev.toxi.aurionGo.command.ModuleDisabledCommand;
 import dev.toxi.aurionGo.feature.chat.command.BroadcastCommand;
 import dev.toxi.aurionGo.feature.chat.command.ChatSettingsCommand;
+import dev.toxi.aurionGo.feature.chat.command.IgnoreCommand;
 import dev.toxi.aurionGo.feature.chat.command.MessageCommand;
 import dev.toxi.aurionGo.feature.chat.command.ReplyCommand;
 import dev.toxi.aurionGo.feature.chat.command.SpyCommand;
@@ -41,6 +42,7 @@ public final class ChatModule implements PluginModule {
             .serviceRegistry()
             .require(MessageFormatter.class);
         MessageCommand messageCommand = new MessageCommand(this.chatService);
+        IgnoreCommand ignoreCommand = new IgnoreCommand(this.chatService);
 
         this.context
             .plugin()
@@ -53,6 +55,7 @@ public final class ChatModule implements PluginModule {
             .getPluginManager()
             .registerEvents(this.chatSettingsListener, this.context.plugin());
         registerCommand("msg", messageCommand, messageCommand);
+        registerCommand("ignore", ignoreCommand, ignoreCommand);
         registerCommand("r", new ReplyCommand(this.chatService), null);
         registerCommand("broadcast", new BroadcastCommand(this.chatService), null);
         registerCommand("spy", new SpyCommand(this.chatService), null);
@@ -92,6 +95,7 @@ public final class ChatModule implements PluginModule {
         }
 
         unregisterCommand("msg", formatter);
+        unregisterCommand("ignore", formatter);
         unregisterCommand("r", formatter);
         unregisterCommand("broadcast", formatter);
         unregisterCommand("spy", formatter);

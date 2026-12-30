@@ -4,6 +4,8 @@ import dev.toxi.aurionGo.feature.integration.InvisibilityBridge;
 import dev.toxi.aurionGo.feature.punishment.PunishmentType;
 import dev.toxi.aurionGo.message.MessageFormatter;
 import dev.toxi.aurionGo.shared.AurionContext;
+import dev.toxi.aurionGo.storage.DatabaseManager;
+import dev.toxi.aurionGo.storage.player.PlayerHideSettingsRepository;
 import dev.toxi.aurionGo.storage.player.PlayerProfileRecord;
 import dev.toxi.aurionGo.storage.player.PlayerProfileRepository;
 import dev.toxi.aurionGo.storage.player.PlayerProfileSnapshot;
@@ -42,8 +44,10 @@ public final class PlayerProfileService {
 
     private final AurionContext context;
     private final PlayerProfileRepository repository;
+    private final PlayerHideSettingsRepository hideFlagsRepository;
     private final PunishmentRepository punishmentRepository;
     private final MessageFormatter messageFormatter;
+    private final DatabaseManager databaseManager;
     private final ConcurrentMap<UUID, HideSettings> hideSettings =
         new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, Long> temporaryJoinQuitSuppressions =
@@ -55,8 +59,14 @@ public final class PlayerProfileService {
     ) {
         this.context = context;
         this.repository = repository;
+        this.hideFlagsRepository = context
+            .serviceRegistry()
+            .require(PlayerHideSettingsRepository.class);
+        this.databaseManager = context
+            .serviceRegistry()
+            .require(DatabaseManager.class);
         this.punishmentRepository = new PunishmentRepository(
-            context.serviceRegistry().require(dev.toxi.aurionGo.storage.DatabaseManager.class)
+            this.databaseManager
         );
         this.messageFormatter = context
             .serviceRegistry()
@@ -91,7 +101,10 @@ public final class PlayerProfileService {
                     // асинхронный вход читал БД. Не перетираем более свежее состояние.
                     this.hideSettings.putIfAbsent(
                         player.getUniqueId(),
-                        loadHideSettings(player)
+                        loadHideSettings(
+                            player.getUniqueId(),
+                            player.getName()
+                        )
                     );
                         this.context
                             .plugin()
@@ -134,7 +147,14 @@ public final class PlayerProfileService {
     }
 
     public void trackQuit(Player player) {
-        this.hideSettings.remove(player.getUniqueId());
+        HideSettings settings = this.hideSettings.remove(
+            player.getUniqueId()
+        );
+
+        if (settings != null) {
+            persistHideFlags(player.getUniqueId(), player.getName(), settings);
+        }
+
         this.temporaryJoinQuitSuppressions.remove(player.getUniqueId());
     }
 
@@ -145,7 +165,10 @@ public final class PlayerProfileService {
             return cached;
         }
 
-        HideSettings loaded = loadHideSettings(player);
+        HideSettings loaded = loadHideSettings(
+            player.getUniqueId(),
+            player.getName()
+        );
         HideSettings existing = this.hideSettings.putIfAbsent(
             player.getUniqueId(),
             loaded
@@ -216,21 +239,50 @@ public final class PlayerProfileService {
     }
 
     public boolean toggleJoinLeaveMessages(Player player) {
-        HideSettings updated = getHideSettings(
-            player
-        ).withHideJoinLeaveMessages(!hidesJoinLeaveMessages(player));
+        HideSettings previous = getHideSettings(player);
+        HideSettings updated = previous.withHideJoinLeaveMessages(
+            !previous.hideJoinLeaveMessages()
+        );
+
+        if (!persistHideFlags(player.getUniqueId(), player.getName(), updated)) {
+            return previous.hideJoinLeaveMessages();
+        }
+
         this.hideSettings.put(player.getUniqueId(), updated);
-        persistHideSettings(player, updated);
         return updated.hideJoinLeaveMessages();
     }
 
     public boolean toggleAfkMessages(Player player) {
-        HideSettings updated = getHideSettings(player).withHideAfkMessages(
-            !hidesAfkMessages(player)
+        HideSettings previous = getHideSettings(player);
+        HideSettings updated = previous.withHideAfkMessages(
+            !previous.hideAfkMessages()
         );
+
+        if (!persistHideFlags(player.getUniqueId(), player.getName(), updated)) {
+            return previous.hideAfkMessages();
+        }
+
         this.hideSettings.put(player.getUniqueId(), updated);
-        persistHideSettings(player, updated);
         return updated.hideAfkMessages();
+    }
+
+    public void shutdown() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            HideSettings settings = this.hideSettings.get(
+                player.getUniqueId()
+            );
+
+            if (settings != null) {
+                persistHideFlags(
+                    player.getUniqueId(),
+                    player.getName(),
+                    settings
+                );
+            }
+        }
+
+        this.hideSettings.clear();
+        this.temporaryJoinQuitSuppressions.clear();
     }
 
     public boolean hidesNametag(Player player) {
@@ -630,28 +682,46 @@ public final class PlayerProfileService {
         );
     }
 
-    private HideSettings loadHideSettings(Player player) {
+    private HideSettings loadHideSettings(UUID uniqueId, String nickname) {
         try {
-            return this.repository
-                .findByNickname(player.getName())
-                .map(profile ->
-                    new HideSettings(
-                        profile.hideJoinLeaveMessages(),
-                        profile.hideAfkMessages(),
-                        profile.spyEnabled(),
-                        profile.hideNametag(),
-                        validChatColorCode(profile.chatColorCode()),
-                        profile.chatItalic()
-                    )
-                )
+            Optional<PlayerProfileRecord> profile = this.repository
+                .findByUuid(uniqueId);
+            Optional<PlayerHideSettingsRepository.HideFlags> storedFlags =
+                this.hideFlagsRepository.find(uniqueId);
+            HideSettings settings = profile
+                .map(this::toHideSettings)
                 .orElse(HideSettings.DEFAULT);
+
+            if (storedFlags.isPresent()) {
+                PlayerHideSettingsRepository.HideFlags flags =
+                    storedFlags.get();
+                return settings
+                    .withHideJoinLeaveMessages(
+                        flags.hideJoinLeaveMessages()
+                    )
+                    .withHideAfkMessages(flags.hideAfkMessages());
+            }
+
+            if (profile.isPresent()) {
+                // Переносим старые значения из aurion_players в отдельную
+                // таблицу. После этого флаги /hide больше не зависят от
+                // полной перезаписи строки профиля.
+                this.hideFlagsRepository.save(
+                    uniqueId,
+                    profile.get().hideJoinLeaveMessages(),
+                    profile.get().hideAfkMessages()
+                );
+                return settings;
+            }
+
+            return HideSettings.DEFAULT;
         } catch (Exception exception) {
             this.context
                 .plugin()
                 .getLogger()
                 .warning(
                     "Не удалось загрузить hide-настройки игрока " +
-                        player.getName() +
+                        nickname +
                         ": " +
                         exception.getMessage()
                 );
@@ -659,17 +729,72 @@ public final class PlayerProfileService {
         }
     }
 
+    private HideSettings toHideSettings(PlayerProfileRecord profile) {
+        return new HideSettings(
+            profile.hideJoinLeaveMessages(),
+            profile.hideAfkMessages(),
+            profile.spyEnabled(),
+            profile.hideNametag(),
+            validChatColorCode(profile.chatColorCode()),
+            profile.chatItalic()
+        );
+    }
+
     private int validChatColorCode(int colorCode) {
         return colorCode >= 1 && colorCode <= 9 ? colorCode : 0;
     }
 
-    private void persistHideSettings(Player player, HideSettings settings) {
+    private boolean persistHideFlags(
+        UUID uniqueId,
+        String nickname,
+        HideSettings settings
+    ) {
+        try {
+            this.hideFlagsRepository.save(
+                uniqueId,
+                settings.hideJoinLeaveMessages(),
+                settings.hideAfkMessages()
+            );
+            this.databaseManager.checkpointSqlite();
+            return true;
+        } catch (Exception exception) {
+            this.context
+                .plugin()
+                .getLogger()
+                .warning(
+                    "Не удалось сохранить /hide игрока " +
+                        nickname +
+                        ": " +
+                        exception.getMessage()
+                );
+            return false;
+        }
+    }
+
+    private boolean persistHideSettings(
+        Player player,
+        HideSettings settings
+    ) {
+        return persistHideSettings(
+            player.getUniqueId(),
+            player.getName(),
+            resolveIpAddress(player),
+            settings
+        );
+    }
+
+    private boolean persistHideSettings(
+        UUID uniqueId,
+        String nickname,
+        String ipAddress,
+        HideSettings settings
+    ) {
         // Небольшой UPDATE одной строки сохраняем до ответа команды.
         // Асинхронные задачи не гарантируют порядок при нескольких /hide подряд
         // и могут быть отменены при остановке сервера до записи в БД.
         try {
             boolean updated = this.repository.updateHideSettings(
-                player.getUniqueId(),
+                uniqueId,
                 settings
             );
 
@@ -680,15 +805,15 @@ public final class PlayerProfileService {
                 long now = System.currentTimeMillis();
                 this.repository.saveOrUpdateJoin(
                     new PlayerProfileSnapshot(
-                        player.getUniqueId(),
-                        player.getName(),
-                        resolveIpAddress(player),
+                        uniqueId,
+                        nickname,
+                        ipAddress,
                         now,
                         now
                     )
                 );
                 updated = this.repository.updateHideSettings(
-                    player.getUniqueId(),
+                    uniqueId,
                     settings
                 );
             }
@@ -698,16 +823,20 @@ public final class PlayerProfileService {
                     "профиль игрока не найден в aurion_players"
                 );
             }
+
+            this.databaseManager.checkpointSqlite();
+            return true;
         } catch (Exception exception) {
             this.context
                 .plugin()
                 .getLogger()
                 .warning(
                     "Не удалось сохранить hide-настройки игрока " +
-                        player.getName() +
+                        nickname +
                         ": " +
                         exception.getMessage()
                 );
+            return false;
         }
     }
 

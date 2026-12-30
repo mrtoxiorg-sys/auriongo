@@ -12,6 +12,10 @@ public final class ReplyTracker {
         this.replyTargets.put(second, first);
     }
 
+    public void linkOneWay(UUID from, UUID to) {
+        this.replyTargets.put(from, to);
+    }
+
     public UUID getReplyTarget(UUID playerId) {
         return this.replyTargets.get(playerId);
     }

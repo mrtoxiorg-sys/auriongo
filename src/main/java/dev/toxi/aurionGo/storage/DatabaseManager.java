@@ -109,6 +109,27 @@ public final class DatabaseManager implements AutoCloseable {
         return this.type;
     }
 
+    /**
+     * Переносит данные из WAL в основной файл SQLite. Вызывается после
+     * пользовательских настроек, чтобы изменения не зависели от наличия
+     * файлов -wal/-shm при резервном копировании или жёстком завершении.
+     */
+    public boolean checkpointSqlite() {
+        if (this.type != DatabaseType.SQLITE) {
+            return true;
+        }
+
+        try (
+            Connection connection = getConnection();
+            Statement statement = connection.createStatement()
+        ) {
+            statement.execute("PRAGMA wal_checkpoint(TRUNCATE)");
+            return true;
+        } catch (SQLException exception) {
+            return false;
+        }
+    }
+
     @Override
     public void close() {
         // DriverManager-based access does not require an explicit shutdown hook.
@@ -124,6 +145,7 @@ public final class DatabaseManager implements AutoCloseable {
             statement.execute(playerIpHistoryTableSql());
             statement.execute(punishmentsTableSql());
             statement.execute(ignoresTableSql());
+            statement.execute(playerHideSettingsTableSql());
             statement.execute(statsTableSql());
             statement.execute(worldCooldownsTableSql());
         } catch (SQLException exception) {
@@ -273,6 +295,16 @@ public final class DatabaseManager implements AutoCloseable {
             ignored_nickname VARCHAR(16) NOT NULL,
             created_at BIGINT NOT NULL,
             PRIMARY KEY (player_uuid, ignored_uuid)
+        )
+        """;
+    }
+
+    private String playerHideSettingsTableSql() {
+        return """
+        CREATE TABLE IF NOT EXISTS aurion_player_hide_settings (
+            player_uuid VARCHAR(36) PRIMARY KEY,
+            hide_join_leave_messages BOOLEAN NOT NULL DEFAULT FALSE,
+            hide_afk_messages BOOLEAN NOT NULL DEFAULT FALSE
         )
         """;
     }

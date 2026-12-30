@@ -38,6 +38,7 @@ public final class ChatService {
     private final PlayerProfileService playerProfileService;
     private final PlaceholderApiBridge placeholderApiBridge;
     private final ChatSettingsService chatSettingsService;
+    private final IgnoreService ignoreService;
     private PlayerIgnoreRepository ignoreRepository;
     private Method interactiveChatMarkSenderMethod;
     private final ReplyTracker replyTracker = new ReplyTracker();
@@ -58,6 +59,7 @@ public final class ChatService {
             .require(PlayerProfileService.class);
         this.placeholderApiBridge = new PlaceholderApiBridge(context.plugin());
         this.chatSettingsService = new ChatSettingsService(context);
+        this.ignoreService = new IgnoreService(context);
         this.interactiveChatMarkSenderMethod =
             resolveInteractiveChatMarkSender();
     }
@@ -85,6 +87,22 @@ public final class ChatService {
 
         event.message(renderedMessage);
 
+        if (route.global()) {
+            event
+                .viewers()
+                .removeIf(
+                    audience ->
+                        audience instanceof Player viewer &&
+                        !viewer
+                            .getUniqueId()
+                            .equals(sender.getUniqueId()) &&
+                        this.ignoreService.isIgnored(
+                            viewer.getUniqueId(),
+                            sender.getUniqueId()
+                        )
+                );
+        }
+
         if (!route.global()) {
             double radiusSquared = route.radius() * route.radius();
             boolean foundOtherRecipients = event
@@ -103,7 +121,17 @@ public final class ChatService {
                 .removeIf(
                     audience ->
                         audience instanceof Player target &&
-                        !isLocalRecipient(sender, target, radiusSquared)
+                        (
+                            !isLocalRecipient(
+                                sender,
+                                target,
+                                radiusSquared
+                            ) ||
+                            this.ignoreService.isIgnored(
+                                target.getUniqueId(),
+                                sender.getUniqueId()
+                            )
+                        )
                 );
 
             if (!foundOtherRecipients) {
@@ -152,6 +180,10 @@ public final class ChatService {
                         sender,
                         recipient,
                         route.radius() * route.radius()
+                    ) &&
+                    !this.ignoreService.isIgnored(
+                        recipient.getUniqueId(),
+                        sender.getUniqueId()
                     )
                 ) {
                     recipient.sendMessage(chatLine);
@@ -303,11 +335,22 @@ public final class ChatService {
 
         for (Player target : sender.getWorld().getPlayers()) {
             if (
-                target.getLocation().distanceSquared(sender.getLocation()) <=
-                radiusSquared
+                target.getLocation().distanceSquared(sender.getLocation()) >
+                    radiusSquared
             ) {
-                target.sendMessage(rendered);
+                continue;
             }
+
+            if (
+                this.ignoreService.isIgnored(
+                    target.getUniqueId(),
+                    sender.getUniqueId()
+                )
+            ) {
+                continue;
+            }
+
+            target.sendMessage(rendered);
         }
 
         this.context
@@ -366,12 +409,28 @@ public final class ChatService {
                 createPlayerMentionComponent(sender, sender.getName())
             )
         );
+        boolean recipientIgnoresSender = this.ignoreService.isIgnored(
+            target.getUniqueId(),
+            sender.getUniqueId()
+        );
 
         sender.sendMessage(sent);
-        target.sendMessage(received);
+
+        if (recipientIgnoresSender) {
+            this.replyTracker.linkOneWay(
+                sender.getUniqueId(),
+                target.getUniqueId()
+            );
+        } else {
+            target.sendMessage(received);
+            playPrivateMessageSound(target);
+            this.replyTracker.link(
+                sender.getUniqueId(),
+                target.getUniqueId()
+            );
+        }
+
         notifySpyWatchers(sender, target, message);
-        playPrivateMessageSound(target);
-        this.replyTracker.link(sender.getUniqueId(), target.getUniqueId());
         return true;
     }
 
@@ -467,6 +526,7 @@ public final class ChatService {
 
     public void shutdown() {
         this.replyTracker.clearAll();
+        this.ignoreService.shutdown();
     }
 
     private boolean isPlayerHiddenFromPrivateMessaging(Player player) {
@@ -482,6 +542,10 @@ public final class ChatService {
 
     public ChatSettingsService chatSettings() {
         return this.chatSettingsService;
+    }
+
+    public IgnoreService ignoreService() {
+        return this.ignoreService;
     }
 
     private void playPrivateMessageSound(Player target) {

@@ -13,6 +13,8 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - Local chat message color defaults to gray (`&7`); `/chatsettings` opens a small GUI with 9 soft colors (codes 1-9) and an italic toggle. The global channel is never recolored
 - Action bar notice when nobody is around to hear the local message
 - Private messages `/msg` (aliases `/tell`, `/m`, `/w`) with hover-to-write, reply tracking via `/r`, and configurable incoming-message sound
+- `/ignore <player>` — toggle hiding that player's private, local and global chat; the ignored player still gets normal send confirmation and is not notified
+- Ignore list is stored in `aurion_player_ignores`
 - Self-notes by messaging yourself
 - Staff message spy `/spy`
 - Server-wide announcements `/broadcast` (alias `/ac`)
@@ -32,7 +34,7 @@ It covers everything players and staff touch every day — chat, AFK, gamemodes,
 - First-join announcement
 - `/checkplayer <nick>` — full profile with punishment statistics (active/total per type)
 - `/checkips <ip>` — alt account detection from IP history
-- `/hide <joinleavemsg|afkmsg>` — per-player hiding of system messages
+- `/hide <joinleavemsg|afkmsg>` — per-player hiding of system messages; flags are stored in `aurion_player_hide_settings` and are not overwritten by other profile settings
 - `/togglenametag` — hide your nametag above your head (scoreboard teams with TAB API support)
 - `auriongo.bypass.nametag` — see nametags of players who hid them
 
@@ -118,6 +120,7 @@ Each command has exactly one permission node. **One command = one permission.**
 | Command | Permission | Default |
 |---|---|---|
 | `/msg`, `/tell`, `/m`, `/w` | `auriongo.command.chat.msg` | everyone |
+| `/ignore <player>` | `auriongo.command.chat.ignore` | everyone |
 | `/r` | `auriongo.command.chat.reply` | everyone |
 | `/broadcast`, `/ac` | `auriongo.command.chat.broadcast` | op |
 | `/spy` | `auriongo.command.chat.spy` | op |
@@ -228,7 +231,7 @@ Swap them to solid colors or gradients, then reuse them in `messages.yml` with t
 - SQLite (default), MySQL, and MariaDB backends, selected in `config.yml`
 - SQLite uses WAL mode and waits up to `storage.sqlite.busy-timeout-ms` (10 seconds by default) for concurrent writes instead of failing with `SQLITE_BUSY`
 - JDBC drivers are loaded by Paper from `plugin.yml` (`libraries`)
-- Tables: `aurion_players`, `aurion_player_ip_history`, `aurion_punishments`, `aurion_player_stats`, `aurion_world_cooldowns`
+- Tables: `aurion_players`, `aurion_player_hide_settings`, `aurion_player_ip_history`, `aurion_player_ignores`, `aurion_punishments`, `aurion_player_stats`, `aurion_world_cooldowns`
 
 ## Tech notes
 

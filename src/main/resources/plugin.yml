@@ -26,6 +26,9 @@ commands:
     description: Отправляет личное сообщение игроку
     usage: "/msg <игрок> <сообщение>"
     aliases: [tell, m, w]
+  ignore:
+    description: Добавляет или убирает игрока из игнора
+    usage: "/ignore <игрок>"
   r:
     description: Отвечает последнему собеседнику
     usage: "/r <сообщение>"
@@ -150,6 +153,9 @@ permissions:
     default: op
   auriongo.command.chat.msg:
     description: Разрешает использовать /msg
+    default: true
+  auriongo.command.chat.ignore:
+    description: Разрешает использовать /ignore
     default: true
   auriongo.command.chat.reply:
     description: Разрешает использовать /r
