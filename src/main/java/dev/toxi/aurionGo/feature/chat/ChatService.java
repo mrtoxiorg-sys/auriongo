@@ -87,22 +87,6 @@ public final class ChatService {
 
         event.message(renderedMessage);
 
-        if (route.global()) {
-            event
-                .viewers()
-                .removeIf(
-                    audience ->
-                        audience instanceof Player viewer &&
-                        !viewer
-                            .getUniqueId()
-                            .equals(sender.getUniqueId()) &&
-                        this.ignoreService.isIgnored(
-                            viewer.getUniqueId(),
-                            sender.getUniqueId()
-                        )
-                );
-        }
-
         if (!route.global()) {
             double radiusSquared = route.radius() * route.radius();
             boolean foundOtherRecipients = event
@@ -164,6 +148,41 @@ public final class ChatService {
                 )
         );
 
+        if (route.global()) {
+            if (!hasIgnoredGlobalViewer(sender)) {
+                return;
+            }
+
+            // Глобальный чат с игнором отправляем вручную: не трогаем
+            // viewers() у AsyncChatEvent, чтобы штатный рендер чата и
+            // сторонние интеграции не ломали форматирование.
+            event.setCancelled(true);
+            Component chatLine = createChatLine(
+                sender,
+                route.formatPath(),
+                Map.of("player", sender.getName()),
+                Map.of("message", renderedMessage)
+            );
+
+            for (Player recipient : Bukkit.getOnlinePlayers()) {
+                if (
+                    !this.ignoreService.isIgnored(
+                        recipient.getUniqueId(),
+                        sender.getUniqueId()
+                    )
+                ) {
+                    recipient.sendMessage(chatLine);
+                }
+            }
+
+            this.context
+                .plugin()
+                .getServer()
+                .getConsoleSender()
+                .sendMessage(chatLine);
+            return;
+        }
+
         if (!route.global()) {
             event.setCancelled(true);
 
@@ -190,6 +209,22 @@ public final class ChatService {
                 }
             }
         }
+    }
+
+    private boolean hasIgnoredGlobalViewer(Player sender) {
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (
+                !viewer.getUniqueId().equals(sender.getUniqueId()) &&
+                this.ignoreService.isIgnored(
+                    viewer.getUniqueId(),
+                    sender.getUniqueId()
+                )
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public Component createJoinMessage(Player player) {
